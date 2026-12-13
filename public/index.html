@@ -54,8 +54,14 @@ header .btn{min-height:44px;padding:0 18px;font-size:14px}
 .hero .place{margin-top:30px;font-size:14px;color:#a99f90;display:flex;align-items:center;gap:10px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);flex:none}
 .scene{display:block;width:100%;height:auto}
-.hero-video{position:relative;margin:0 0 clamp(40px,6vw,96px);aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid rgba(200,164,100,.25);box-shadow:0 30px 60px -30px rgba(0,0,0,.7);background:#12100e}
-.hero-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-full{min-height:100svh;display:flex;align-items:center;overflow:hidden;padding-top:clamp(90px,10vw,120px);padding-bottom:clamp(60px,8vw,100px)}
+.hero-full .wrap{position:relative;z-index:2;display:block;width:100%}
+.hero-full .hero-text{max-width:640px;padding-bottom:0}
+.hero-bg{position:absolute;inset:0;z-index:0;background:#0d0c0b url(videos/fachada-hero.jpg) center/cover no-repeat}
+.hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.hero-bg video::-webkit-media-controls,.hero-bg video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,12,11,.88) 0%,rgba(13,12,11,.6) 45%,rgba(13,12,11,.15) 100%),linear-gradient(0deg,rgba(13,12,11,.7) 0%,transparent 35%)}
+@media (max-width:860px){.hero-bg::after{background:linear-gradient(0deg,rgba(13,12,11,.92) 0%,rgba(13,12,11,.6) 55%,rgba(13,12,11,.35) 100%)}.hero-full{align-items:flex-end}}
 
 /* faixa produtos */
 .strip{background:var(--coal);color:#d8cfbf;border-top:1px solid rgba(200,164,100,.18)}
@@ -214,7 +220,12 @@ html.anim .map.in line{stroke-dashoffset:0}
 </header>
 
 <main id="inicio">
-<section class="band dark hero">
+<section class="band dark hero hero-full">
+ <div class="hero-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="videos/fachada-hero.jpg">
+   <source src="videos/fachada-hero.mp4" type="video/mp4">
+  </video>
+ </div>
  <div class="wrap">
   <div class="hero-text">
    <div class="kicker rv">Alumínio e vidro sob medida</div>
@@ -227,11 +238,6 @@ html.anim .map.in line{stroke-dashoffset:0}
    <p class="place rv"><span class="dot"></span>Mineiros, Goiás, e região</p>
   </div>
 
-  <figure class="hero-video">
-   <video autoplay muted loop playsinline preload="metadata" poster="videos/fachada-hero.jpg" aria-label="Vídeo de uma fachada moderna com portão e janelas de alumínio e vidro feitos pela Esquadrias Mineirense">
-    <source src="videos/fachada-hero.mp4" type="video/mp4">
-   </video>
-  </figure>
  </div>
 </section>
 
@@ -433,6 +439,12 @@ document.querySelectorAll('header a[href^="#"],.hero a[href^="#"]').forEach(a=>a
  };
 }));
 }
+
+// vídeo do topo: garante que toca sozinho (sem clicar)
+(()=>{const v=document.querySelector('.hero-bg video');if(!v)return;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');
+const go=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};go();
+['touchstart','click','scroll'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});})();
 </script>
 </body>
 </html>
