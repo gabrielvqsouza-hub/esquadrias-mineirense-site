@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Painel · Esquadrias Mineirense</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1d1a16;--mute:#6f675c;--line:#e7e0d4;--gold:#a8823e;--goldl:#e9dcc2}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--card:#1f1c18;--ink:#f1ece4;--mute:#a59c8f;--line:#332e27;--gold:#d2b071;--goldl:#3b3225}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:880px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:20px;margin:0}.sub{color:var(--mute);font-size:13px;margin:2px 0 16px}
+.per{display:flex;gap:6px;margin-bottom:16px}.per button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.per button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.t b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.t span{color:var(--mute);font-size:13px}
+.t.hi{border-color:var(--gold)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}.box h2{font-size:15px;margin:0 0 10px}
+.ch{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);position:relative}
+.ch div{flex:1;background:var(--gold);border-radius:4px 4px 0 0;min-height:1px;position:relative}
+.ch div:hover{opacity:.75}.ax{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:4px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;display:none;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+tr:first-child td{border-top:0}.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.g{grid-template-columns:1fr}}
+.vazio{color:var(--mute);font-size:13px;text-align:left!important;font-weight:400!important}#msg{color:var(--mute);padding:40px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="w">
+ <h1>Números do site</h1>
+ <p class="sub" id="sub">Esquadrias Mineirense · só você vê esta página</p>
+ <div class="per" id="per"><button data-d="1">Hoje</button><button data-d="7" class="on">7 dias</button><button data-d="30">30 dias</button><button data-d="90">90 dias</button></div>
+ <div id="msg">Carregando…</div>
+ <div id="app" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="box"><h2>Pessoas por dia</h2><div class="ch" id="ch"></div><div class="ax"><span id="ax0"></span><span id="ax1"></span></div></div>
+  <div class="g">
+   <div class="box"><h2>De onde vieram as pessoas</h2><table id="ori"></table></div>
+   <div class="box"><h2>Botões de WhatsApp mais clicados</h2><table id="bot"></table></div>
+   <div class="box"><h2>Páginas mais vistas</h2><table id="pag"></table></div>
+   <div class="box"><h2>Onde abriram o portfólio</h2><table id="pdf"></table></div>
+   <div class="box"><h2>Cidades das pessoas</h2><table id="cid"></table></div>
+   <div class="box"><h2>Celular ou computador</h2><table id="apa"></table></div>
+  </div>
+  <div class="box"><h2>Horários com mais visitas</h2><div class="ch" id="hr" style="height:110px"></div><div class="ax"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></div>
+  <p class="sub" id="upd" style="text-align:center"></p>
+ </div>
+</div>
+<div id="tip"></div>
+<script>
+(function(){
+ // a chave vem depois do # (não vai para o servidor em nenhum log) e fica salva neste aparelho
+ var h=location.hash.slice(1);if(h){localStorage.setItem('em_painel',h);history.replaceState(null,'',location.pathname)}
+ var K=localStorage.getItem('em_painel');try{localStorage.setItem('em_nc','1')}catch(e){}
+ var $=function(i){return document.getElementById(i)},dias=7;
+ var NOME={visita:'Visitas (páginas abertas)',pessoa:'Pessoas',whatsapp:'Cliques no WhatsApp',portfolio:'Portfólio aberto',instagram:'Cliques no Instagram',mapa:'Cliques em "Como chegar"',avaliacao:'Cliques em "Avalie"'};
+ NOME.taxa='Pessoas que chamaram no WhatsApp';
+ var ORDEM=['pessoa','whatsapp','taxa','portfolio','visita','instagram','mapa','avaliacao'];
+ var fmt=function(n){return (n||0).toLocaleString('pt-BR')};
+ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var tab=function(id,rows,lab){$(id).innerHTML=rows.length?rows.slice(0,8).map(function(r){return '<tr><td>'+esc(lab(r))+'</td><td>'+fmt(r.n)+'</td></tr>'}).join(''):'<tr><td class="vazio">Nada ainda</td></tr>'};
+ var pg=function(p){return p==='/'?'Página inicial':p==='/links/'?'Página de links (bio)':p};
+ function load(){
+  if(!K){$('msg').textContent='Abra pelo link com a chave para ver os números.';return}
+  fetch('/api/stats?dias='+dias+'&k='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(draw).catch(function(){$('msg').textContent='Chave inválida ou sem conexão.';$('msg').hidden=false;$('app').hidden=true});
+ }
+ function draw(d){
+  $('msg').hidden=true;$('app').hidden=false;
+  var tot={};d.totais.forEach(function(r){tot[r.tipo]=r.n});
+  var br=function(s){return s.split('-').reverse().slice(0,2).join('/')};
+  $('sub').textContent='De '+br(d.periodo.desde)+' a '+br(d.periodo.ate)+' · só você vê esta página';
+  $('tiles').innerHTML=ORDEM.map(function(k,i){var v=k==='taxa'?(tot.pessoa?Math.round(100*(tot.whatsapp||0)/tot.pessoa):0)+'%':fmt(tot[k]);return '<div class="t'+(i<3?' hi':'')+'"><b>'+v+'</b><span>'+NOME[k]+'</span></div>'}).join('');
+  var por={},x=new Date(d.periodo.desde+'T12:00:00');for(var i=0;i<d.periodo.dias;i++){por[x.toISOString().slice(0,10)]={pessoa:0,whatsapp:0};x.setDate(x.getDate()+1)}
+  d.por_dia.forEach(function(r){if(por[r.dia]&&r.tipo in por[r.dia])por[r.dia][r.tipo]=r.n});
+  var ks=Object.keys(por),mx=Math.max.apply(null,ks.map(function(k){return por[k].pessoa}).concat(1));
+  $('ch').innerHTML=ks.map(function(k){var v=por[k];return '<div style="height:'+(v.pessoa/mx*100)+'%" data-t="'+br(k)+': '+v.pessoa+' pessoas · '+v.whatsapp+' WhatsApp"></div>'}).join('');
+  $('ax0').textContent=br(ks[0]);$('ax1').textContent=br(ks[ks.length-1]);
+  tab('ori',d.por_origem.filter(function(r){return r.tipo==='pessoa'}),function(r){return r.origem.charAt(0).toUpperCase()+r.origem.slice(1)});
+  tab('bot',d.por_botao.filter(function(r){return r.tipo==='whatsapp'}),function(r){return r.detalhe+' ('+pg(r.pagina)+')'});
+  tab('pag',d.por_pagina.filter(function(r){return r.tipo==='visita'}),function(r){return pg(r.pagina)});
+  var ex=function(dim){return (d.extra||[]).filter(function(r){return r.dim===dim})};
+  tab('cid',ex('cidade'),function(r){return r.valor});
+  tab('apa',ex('aparelho'),function(r){return r.valor.charAt(0).toUpperCase()+r.valor.slice(1)});
+  var hs={};ex('hora').forEach(function(r){hs[+r.valor]=r.n});var hm=Math.max.apply(null,Object.keys(hs).map(function(k){return hs[k]}).concat(1));
+  var hb='';for(var j=0;j<24;j++)hb+='<div style="height:'+((hs[j]||0)/hm*100)+'%" data-t="'+j+'h: '+(hs[j]||0)+' visitas"></div>';$('hr').innerHTML=hb;
+  $('upd').textContent='Atualiza sozinho a cada minuto · última vez às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  tab('pdf',d.por_pagina.filter(function(r){return r.tipo==='portfolio'}),function(r){return r.pagina==='fora do site'?'Link direto (Instagram, WhatsApp…)':pg(r.pagina)});
+ }
+ var tip=$('tip');[$('ch'),$('hr')].forEach(function(el){el.addEventListener('mousemove',function(e){var t=e.target.getAttribute('data-t');if(!t){tip.style.display='none';return}tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+10,innerWidth-200)+'px';tip.style.top=(e.clientY-34)+'px'});el.addEventListener('mouseleave',function(){tip.style.display='none'})});
+ setInterval(function(){if(!document.hidden)load()},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+ $('ch').addEventListener('mousemove',function(e){var t=e.target.getAttribute('data-t');if(!t){tip.style.display='none';return}tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+10,innerWidth-200)+'px';tip.style.top=(e.clientY-34)+'px'});
+ $('ch').addEventListener('mouseleave',function(){tip.style.display='none'});
+ $('ch').addEventListener('click',function(e){var t=e.target.getAttribute('data-t');if(t){tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX,innerWidth-200)+'px';tip.style.top=(e.clientY-34)+'px'}});
+ $('per').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;dias=+b.dataset.d;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});load()});
+ load();
+})();
+</script>
+</body>
+</html>
