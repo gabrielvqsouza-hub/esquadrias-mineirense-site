@@ -85,5 +85,22 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--off);color:var(--in
  </nav>
  <p class="foot">© Esquadrias Mineirense · Mineiros, Goiás</p>
 </main>
+<script>
+/* contagem de visitas e cliques (invisível; os números ficam com a empresa) */
+(function(){try{
+ var q=new URLSearchParams(location.search);
+ if(q.has('naoconta'))localStorage.setItem('em_nc','1');
+ if(q.has('conta'))localStorage.removeItem('em_nc');
+ if(localStorage.getItem('em_nc'))return;
+ var u=q.get('utm_source')||'';
+ var env=function(t,x){var d={t:t,p:location.pathname,r:document.referrer,u:u};for(var k in x)d[k]=x[k];d=JSON.stringify(d);
+  if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/ev',d)))fetch('/api/ev',{method:'POST',body:d,keepalive:true});};
+ var hoje=new Date().toDateString(),n=0;if(localStorage.getItem('em_v')!==hoje){localStorage.setItem('em_v',hoje);n=1}
+ env('visita',{n:n});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href,
+  t=/wa\.me\//.test(h)?'whatsapp':/instagram\.com/.test(h)?'instagram':/google\.[^/]+\/maps/.test(h)?'mapa':/g\.page\/.*review/.test(h)?'avaliacao':'';
+  if(t)env(t,{b:(a.getAttribute('aria-label')||(a.innerText||a.textContent)).replace(/\s+/g,' ').trim().slice(0,40)});},true);
+}catch(e){}})();
+</script>
 </body>
 </html>
