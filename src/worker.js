@@ -33,6 +33,11 @@ export class Contador extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS c(
       dia TEXT, tipo TEXT, pagina TEXT, detalhe TEXT, origem TEXT, n INTEGER,
       PRIMARY KEY(dia, tipo, pagina, detalhe, origem))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS x(dia TEXT, dim TEXT, valor TEXT, n INTEGER, PRIMARY KEY(dia, dim, valor))`);
+  }
+  extra(d, pares) {
+    for (const [dim, valor] of pares) if (valor)
+      this.sql.exec(`INSERT INTO x VALUES(?,?,?,1) ON CONFLICT(dia,dim,valor) DO UPDATE SET n=n+1`, d, dim, valor);
   }
   soma(e) {
     this.sql.exec(
@@ -48,6 +53,7 @@ export class Contador extends DurableObject {
       por_dia: q(`SELECT dia, tipo, SUM(n) n FROM c WHERE dia>=? GROUP BY dia, tipo ORDER BY dia`),
       por_pagina: q(`SELECT tipo, pagina, SUM(n) n FROM c WHERE dia>=? GROUP BY tipo, pagina ORDER BY n DESC`),
       por_origem: q(`SELECT tipo, origem, SUM(n) n FROM c WHERE dia>=? GROUP BY tipo, origem ORDER BY n DESC`),
+      extra: q(`SELECT dim, valor, SUM(n) n FROM x WHERE dia>=? GROUP BY dim, valor ORDER BY n DESC`),
       por_botao: q(`SELECT tipo, pagina, detalhe, SUM(n) n FROM c WHERE dia>=? AND detalhe<>'' GROUP BY tipo, pagina, detalhe ORDER BY n DESC`),
     };
   }
@@ -70,7 +76,17 @@ export default {
             const ev = { dia: dia(), tipo: d.t, pagina: corta(d.p || "/", 40), detalhe: corta(d.b, 40),
                          origem: origem(d.r, d.u, url.hostname) };
             ctx.waitUntil(contador(env).soma(ev));
-            if (d.t === "visita" && d.n) ctx.waitUntil(contador(env).soma({ ...ev, tipo: "pessoa", detalhe: "" }));
+            if (d.t === "visita") {
+              const hora = String(new Date(Date.now() - 3 * 3600e3).getUTCHours()).padStart(2, "0");
+              const pares = [["hora", hora]];
+              if (d.n) {
+                ctx.waitUntil(contador(env).soma({ ...ev, tipo: "pessoa", detalhe: "" }));
+                const cf = req.cf || {};
+                const ap = /ipad|tablet/i.test(ua) ? "tablet" : /mobi|android|iphone/i.test(ua) ? "celular" : "computador";
+                pares.push(["aparelho", ap], ["cidade", corta([cf.city, cf.regionCode].filter(Boolean).join(" - ") || "desconhecida", 40)]);
+              }
+              ctx.waitUntil(contador(env).extra(ev.dia, pares));
+            }
           }
         } catch {}
       }
