@@ -486,7 +486,7 @@ const ic={
  portao:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="16" width="56" height="42"/><g stroke="#c8a464"><line x1="4" y1="24" x2="60" y2="24"/><line x1="4" y1="32" x2="60" y2="32"/><line x1="4" y1="40" x2="60" y2="40"/><line x1="4" y1="48" x2="60" y2="48"/></g><line x1="32" y1="16" x2="32" y2="58"/></svg>'
 };
 const svcs=[
- ['','Fachadas em pele de vidro','Fachadas de vidro com estrutura de alumínio para casas e comércios, com visual moderno e muita luz.','pele-de-vidro-camara-alto-taquari'],
+ ['','Fachadas em pele de vidro','Fachadas de vidro com estrutura de alumínio para casas e comércios, com visual moderno e muita luz.','pele-de-vidro-predio-publico'],
  ['porta','Portas','Pivotantes, de abrir, de correr e de vidro, em alumínio amadeirado, preto ou na cor que você escolher.','porta-pivotante'],
  ['janela','Janelas','Janelas de correr, maxim-ar e basculantes que trazem luz e ventilação na medida.','janelas-aluminio-preto'],
  ['','Sacadas e guarda-corpos','Guarda-corpo de vidro para sacadas, escadas e mezaninos: segurança sem esconder a vista.','sacada-guarda-corpo-vidro'],
@@ -494,7 +494,7 @@ const svcs=[
  ['','Vitrines comerciais','Fachadas e vitrines de vidro temperado para lojas e escritórios, valorizando o seu ponto.','vitrine-comercial'],
  ['','Inox','Corrimãos, acabamentos de churrasqueira e peças em inox, com acabamento polido e resistente.','corrimao-inox'],
  ['','Painéis ripados','Painéis ripados de alumínio para paredes, áreas gourmet e fachadas, com cara de madeira e sem manutenção.','painel-ripado-aluminio'],
- ['box','Box para banheiro','Box de vidro temperado de correr ou de abrir, com ferragens de alumínio e acabamento limpo.',''],
+ ['box','Box para banheiro','Box de vidro temperado de correr ou de abrir, com ferragens de alumínio e acabamento limpo.','box-vidro-banheiro'],
  ['armario','Armários','Armários e gaveteiros em alumínio para cozinha, lavanderia e área gourmet: não estufam com água.','armario-cozinha-branco']
 ];
 const msg=t=>WA.replace(/text=.*/,'text='+encodeURIComponent('Olá! Vim pelo site e gostaria de um orçamento de '+t.toLowerCase()+'.'));
@@ -506,13 +506,16 @@ const obras=[
  ['porta-pivotante','Porta pivotante','Entrada','portas',1200,1600],
  ['pele-de-vidro-espelhada','Pele de vidro espelhada','Fachada','fachadas vidro',1080,1440],
  ['portao-ripado-preto','Portão ripado preto','Garagem','portoes',1080,796],
+ ['fachada-porta-pivotante-portao-preto','Porta pivotante e portão de alumínio preto','Fachada residencial','fachadas portas portoes',1280,690],
+ ['fachada-porta-pivotante-amadeirada','Porta pivotante amadeirada e fechamento em vidro','Fachada residencial','fachadas portas vidro',1600,1130],
+ ['fachada-pele-vidro-noturna','Fachada em pele de vidro e guarda-corpo','Residência de alto padrão','fachadas vidro',840,851],
  ['fachada-portao','Fachada completa e portão','Residência','fachadas portoes',1600,1200],
  ['porta-pivotante-escura','Porta pivotante amadeirada escura','Entrada','portas',1080,1620],
  ['area-gourmet-portas-vidro','Área gourmet com portas de vidro','Residência','vidro portas',1080,1440],
  ['guarda-corpo-inox-escada','Guarda-corpo de inox na escada','Residência','inox',1080,804],
  ['janelas-aluminio-preto','Janelas de alumínio preto','Residência','fachadas janelas',1600,1200],
  ['armario-cozinha-branco','Armário de cozinha em alumínio','Cozinha','armarios',1080,1440],
- ['pele-de-vidro-camara-alto-taquari','Fachada em pele de vidro','Câmara Municipal de Alto Taquari','fachadas vidro',1200,1600],
+ ['pele-de-vidro-predio-publico','Fachada em pele de vidro','Prédio público','fachadas vidro',1200,1600],
  ['portao-aluminio-preto','Portão de alumínio preto','Garagem','portoes',1080,804],
  ['porta-amadeirada-vidro','Porta amadeirada com vidro','Entrada','portas',1200,1600],
  ['sacada-guarda-corpo-vidro','Sacada com guarda-corpo de vidro','Residência','vidro fachadas',1600,1200],
@@ -528,7 +531,22 @@ const obras=[
  ['corrimao-inox','Corrimão de inox','Comércio','inox',1200,1600],
  ['portao-aluminio-branco','Portão de alumínio branco','Garagem','portoes',1280,960],
  ['painel-ripado-aluminio','Painel ripado de alumínio','Área de lazer','ripado',1600,1200],
- ['churrasqueira-inox','Churrasqueira com acabamento em inox','Área gourmet','inox',1280,960]
+ ['churrasqueira-inox','Churrasqueira com acabamento em inox','Área gourmet','inox',1280,960],
+ ['portao-ripado-fechamento-vidro','Portão ripado e fechamento em vidro','Residência','portoes vidro',1050,960],
+ ['escada-guarda-corpo-vidro-inox','Escada com guarda-corpo de vidro e inox','Residência','vidro inox',1600,1200],
+ ['portao-porta-social-branco','Portão e porta social em alumínio branco','Garagem','portoes portas',1600,1200],
+ ['box-vidro-banheiro','Box de vidro temperado','Banheiro','vidro',960,1280],
+ ['porta-correr-vidro-quarto','Porta de correr em vidro e alumínio branco','Quarto','portas vidro',1280,960],
+ ['portao-social-ripado-branco','Portão social ripado em alumínio branco','Entrada','portoes',1200,1500],
+ ['corrimao-rampa-inox','Guarda-corpo e corrimão de rampa em inox','Acessibilidade','inox',702,1480],
+ ['gabinete-cozinha-aluminio-branco','Gabinete de cozinha em alumínio branco','Cozinha','armarios',901,700],
+ ['painel-ripado-amadeirado','Painel ripado e móvel em alumínio amadeirado','Sala','ripado armarios',740,1030],
+ ['cozinha-armarios-aluminio-branco','Armários de cozinha em alumínio branco','Cozinha','armarios',1600,720],
+ ['portao-branco-porta-vidro-jateado','Portão de alumínio branco e porta em vidro jateado','Garagem','portoes portas vidro',1600,820],
+ ['porta-pivotante-preta-lambri','Porta pivotante preta em lambri de alumínio','Entrada','portas',899,1150],
+ ['porta-pivotante-amadeirada-puxador-inox','Porta pivotante amadeirada com puxador inox','Entrada','portas',1200,1480],
+ ['portao-lambri-preto','Portão de alumínio preto em lambri','Garagem','portoes',1280,625],
+ ['portao-branco-visores-vidro','Portão de alumínio branco com visores de vidro','Garagem','portoes vidro',1600,900]
 ];
 const filtros=[['','Todas'],['fachadas','Fachadas'],['portas','Portas'],['janelas','Janelas'],['portoes','Portões'],['vidro','Vidro'],['inox','Inox'],['armarios','Armários']];
 const galEl=document.getElementById('gal'),filtEl=document.getElementById('filt');
