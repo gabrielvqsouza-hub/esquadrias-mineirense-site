@@ -228,6 +228,9 @@ html.anim .map.in line{stroke-dashoffset:0}
 @media(max-width:860px){.services{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;border:0}.svc{padding:0 0 8px;border:0}.svc h3{font-size:22px}.svc p{font-size:14.5px}}
 
 /* filtros e foto ampliada */
+.mais-wrap{text-align:center;margin-top:26px}
+#mais{background:transparent;cursor:pointer;font-family:inherit}
+#mais[hidden]{display:none}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:-24px 0 22px}
 .filters button{font:500 14px/1 Inter,system-ui,sans-serif;color:#d8cfbf;background:transparent;border:1px solid var(--line);padding:10px 16px;border-radius:40px;cursor:pointer;min-height:40px}
 .filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#16120c}
@@ -345,6 +348,7 @@ footer address{font-style:normal}
   </div>
  <div class="filters" id="filt" role="group" aria-label="Filtrar obras"></div>
   <div class="gallery" id="gal"></div>
+  <div class="mais-wrap"><button type="button" class="btn btn-line" id="mais" hidden>Ver todas as obras</button></div>
   <p class="note">Toque em uma foto para ver maior.</p>
  </div>
 </section>
@@ -491,7 +495,7 @@ const svcs=[
  ['','Inox','Corrimãos, acabamentos de churrasqueira e peças em inox, com acabamento polido e resistente.','corrimao-inox'],
  ['','Painéis ripados','Painéis ripados de alumínio para paredes, áreas gourmet e fachadas, com cara de madeira e sem manutenção.','painel-ripado-aluminio'],
  ['box','Box para banheiro','Box de vidro temperado de correr ou de abrir, com ferragens de alumínio e acabamento limpo.',''],
- ['armario','Armários','Armários e portas de armário em alumínio e vidro para cozinha, lavanderia e área gourmet.','']
+ ['armario','Armários','Armários e gaveteiros em alumínio para cozinha, lavanderia e área gourmet: não estufam com água.','armario-cozinha-branco']
 ];
 const msg=t=>WA.replace(/text=.*/,'text='+encodeURIComponent('Olá! Vim pelo site e gostaria de um orçamento de '+t.toLowerCase()+'.'));
 document.getElementById('svcs').innerHTML=svcs.map(([k,t,d,f])=>`<div class="svc${f?' foto':''}">${f?`<img src="img/obras/${f}-p.webp" alt="${t} - Esquadrias Mineirense" loading="lazy" decoding="async">`:`<div class="svc-ic">${ic[k]}</div>`}<h3>${t}</h3><p>${d}</p><a href="${msg(t)}" target="_blank" rel="noopener">Pedir orçamento</a></div>`).join('');
@@ -500,36 +504,50 @@ document.getElementById('svcs').innerHTML=svcs.map(([k,t,d,f])=>`<div class="svc
 const obras=[
  ['fachada-vidro-guarda-corpo','Fachada com vidro e guarda-corpo','Residência','fachadas vidro',1600,1200],
  ['porta-pivotante','Porta pivotante','Entrada','portas',1200,1600],
- ['porta-amadeirada-vidro','Porta amadeirada com vidro','Entrada','portas',1200,1600],
+ ['pele-de-vidro-espelhada','Pele de vidro espelhada','Fachada','fachadas vidro',1080,1440],
+ ['portao-ripado-preto','Portão ripado preto','Garagem','portoes',1080,796],
  ['fachada-portao','Fachada completa e portão','Residência','fachadas portoes',1600,1200],
- ['pele-de-vidro-camara-alto-taquari','Fachada em pele de vidro','Câmara Municipal de Alto Taquari','fachadas vidro',1200,1600],
- ['portao-ripado-amadeirado','Portão ripado amadeirado','Garagem','portoes',1600,1200],
+ ['porta-pivotante-escura','Porta pivotante amadeirada escura','Entrada','portas',1080,1620],
+ ['area-gourmet-portas-vidro','Área gourmet com portas de vidro','Residência','vidro portas',1080,1440],
+ ['guarda-corpo-inox-escada','Guarda-corpo de inox na escada','Residência','inox',1080,804],
  ['janelas-aluminio-preto','Janelas de alumínio preto','Residência','fachadas janelas',1600,1200],
+ ['armario-cozinha-branco','Armário de cozinha em alumínio','Cozinha','armarios',1080,1440],
+ ['pele-de-vidro-camara-alto-taquari','Fachada em pele de vidro','Câmara Municipal de Alto Taquari','fachadas vidro',1200,1600],
+ ['portao-aluminio-preto','Portão de alumínio preto','Garagem','portoes',1080,804],
+ ['porta-amadeirada-vidro','Porta amadeirada com vidro','Entrada','portas',1200,1600],
  ['sacada-guarda-corpo-vidro','Sacada com guarda-corpo de vidro','Residência','vidro fachadas',1600,1200],
+ ['portao-ripado-amadeirado','Portão ripado amadeirado','Garagem','portoes',1600,1200],
+ ['fachada-portas-vidro','Fachada com portas de vidro','Residência','fachadas vidro portas',1080,804],
+ ['porta-pivotante-painel','Porta pivotante com painel','Entrada','portas',1080,1620],
  ['portao-aluminio-vidro','Portão de alumínio com vidro','Residência','portoes vidro',1280,960],
  ['vitrine-comercial','Vitrine comercial','Comércio','vidro',1280,960],
+ ['gaveteiro-aluminio','Gaveteiro de alumínio','Área de serviço','armarios',1080,1440],
  ['porta-pivotante-amadeirada','Porta pivotante amadeirada','Entrada','portas',1200,1600],
  ['fachada-janelas-portao','Fachada com janelas e portão','Residência','fachadas janelas portoes',1600,1200],
+ ['portao-basculante-visores','Portão basculante com visores','Garagem','portoes',1080,804],
  ['corrimao-inox','Corrimão de inox','Comércio','inox',1200,1600],
  ['portao-aluminio-branco','Portão de alumínio branco','Garagem','portoes',1280,960],
  ['painel-ripado-aluminio','Painel ripado de alumínio','Área de lazer','ripado',1600,1200],
  ['churrasqueira-inox','Churrasqueira com acabamento em inox','Área gourmet','inox',1280,960]
 ];
-const filtros=[['','Todas'],['fachadas','Fachadas'],['portas','Portas'],['janelas','Janelas'],['portoes','Portões'],['vidro','Vidro'],['inox','Inox']];
+const filtros=[['','Todas'],['fachadas','Fachadas'],['portas','Portas'],['janelas','Janelas'],['portoes','Portões'],['vidro','Vidro'],['inox','Inox'],['armarios','Armários']];
 const galEl=document.getElementById('gal'),filtEl=document.getElementById('filt');
 let galAtual=obras;
 const narrow=matchMedia('(max-width:860px)');
 const montaGal=(f,primeira)=>{
  galAtual=f?obras.filter(o=>o[3].split(' ').includes(f)):obras;
- const n=galAtual.length,cols=narrow.matches?2:4,resto=n-1;
+ const lista=(!f&&!galTudo)?galAtual.slice(0,narrow.matches?11:13):galAtual;
+ maisEl.hidden=lista.length===galAtual.length;maisEl.textContent=`Ver todas as obras (${galAtual.length})`;
+ const n=lista.length,cols=narrow.matches?2:4,resto=n-1;
  let extra=new Array(n).fill('');if(n>1)extra[0]='big';
  if(cols===2){if(resto%2)extra[n-1]='wide'}
  else if(resto>4){const m=(resto-4)%4;if(m===3)extra[n-1]='wide';if(m===2){extra[n-1]='wide';extra[n-2]='wide'}if(m===1)extra[n-1]='full'}
  else if(resto>0&&resto<4){for(let i=1;i<n;i++)extra[i]='tall'}
- galEl.innerHTML=galAtual.map(([a,t,sub,c,w,h],i)=>`<figure class="ph ${extra[i]}${primeira?'':' in'}" style="--d:${(i%4)*0.09}s"><button type="button" data-i="${i}" aria-label="Ampliar: ${t}"><img src="img/obras/${a}-p.webp" srcset="img/obras/${a}-p.webp 720w, img/obras/${a}.webp ${Math.max(w,h)}w" sizes="${extra[i]==='big'||extra[i]==='full'?'(max-width:860px) 100vw, 50vw':'(max-width:860px) 50vw, 25vw'}" width="${w}" height="${h}" alt="${t} - Esquadrias Mineirense" loading="${i<3?'eager':'lazy'}" decoding="async"></button><figcaption><b>${t}</b>${sub}</figcaption></figure>`).join('');
+ galEl.innerHTML=lista.map(([a,t,sub,c,w,h],i)=>`<figure class="ph ${extra[i]}${primeira?'':' in'}" style="--d:${(i%4)*0.09}s"><button type="button" data-i="${i}" aria-label="Ampliar: ${t}"><img src="img/obras/${a}-p.webp" srcset="img/obras/${a}-p.webp ${Math.round(720*w/Math.max(w,h))}w, img/obras/${a}.webp ${w}w" sizes="${extra[i]==='big'||extra[i]==='full'?'(max-width:860px) 100vw, 50vw':'(max-width:860px) 50vw, 25vw'}" width="${w}" height="${h}" alt="${t} - Esquadrias Mineirense" loading="${i<3?'eager':'lazy'}" decoding="async"></button><figcaption><b>${t}</b>${sub}</figcaption></figure>`).join('');
  galEl.querySelectorAll('.ph').forEach(ph=>ph.addEventListener('pointermove',e=>{const r=ph.getBoundingClientRect();ph.style.setProperty('--mx',e.clientX-r.left+'px');ph.style.setProperty('--my',e.clientY-r.top+'px')}));
 };
-let filtroAtual='';
+let filtroAtual='',galTudo=false;const maisEl=document.getElementById('mais');
+maisEl.addEventListener('click',()=>{galTudo=true;montaGal(filtroAtual,false)});
 filtEl.innerHTML=filtros.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===''}">${t}</button>`).join('');
 filtEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filtroAtual=b.dataset.f;filtEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));montaGal(filtroAtual,false)});
 montaGal('',true);
