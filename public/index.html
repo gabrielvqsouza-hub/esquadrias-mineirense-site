@@ -273,7 +273,7 @@ html.anim .map.in line{stroke-dashoffset:0}
 footer address{font-style:normal}
 
 </style>
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("anim");if(matchMedia("(min-width:861px)").matches)document.documentElement.classList.add("intro")}</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("anim");document.documentElement.classList.add("intro")}</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.svg" alt="" width="300" height="182"><div class="bar"><i></i></div></div>
@@ -558,9 +558,9 @@ document.querySelectorAll('.services .svc,.why>div,.steps>li').forEach((el,i,all
 const start=()=>H.classList.add('ready');
 if(anim){
  if(H.classList.contains('intro')){
-  const go=()=>setTimeout(start,550);
+  const go=()=>setTimeout(start,1150);
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
-  setTimeout(start,1600);
+  setTimeout(start,3000);
  } else requestAnimationFrame(start);
 } else start();
 
