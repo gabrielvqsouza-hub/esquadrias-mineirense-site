@@ -165,6 +165,7 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
     <button type="button" id="tPessoa" aria-pressed="true" title="Mostrar uma pessoa de 1,70 m para comparar o tamanho">Pessoa<span class="lg"> 1,70 m</span></button>
     <button type="button" id="tCotas" aria-pressed="true">Medidas</button>
     <button type="button" id="tCasa" aria-pressed="false" hidden>Ver a casa toda</button>
+    <button type="button" id="tNoite" aria-pressed="false" hidden title="Ver de dia ou à noite"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tNoiteT" class="lg">Noite</span></button>
     <button type="button" id="tCentro" hidden title="Voltar a câmera para a frente" aria-label="Centralizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg><span class="lg">Centralizar</span></button>
     <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
    </div>
@@ -479,7 +480,7 @@ $('tPessoa').onclick=()=>{st.pessoa=!st.pessoa;$('tPessoa').setAttribute('aria-p
 $('tCotas').onclick=()=>{st.cotas=!st.cotas;$('tCotas').setAttribute('aria-pressed',st.cotas);desenha()};
 
 /* ---------- 3D e casa ---------- */
-let g3=null,modoCasa=true,toque=0;
+let g3=null,modoCasa=true,toque=0,noite=false;
 let casa={};try{casa=JSON.parse(localStorage.getItem('em_casa')||'{}')}catch(e){}
 Object.keys(casa).forEach(k=>{if(!P[k])delete casa[k]});
 const emCasa=()=>modoCasa&&!!g3;
@@ -491,12 +492,13 @@ const cfgCasa=()=>{const c={};['porta','janela','portao','guarda','fachada'].for
 const botoes=()=>{$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':(emCasa()?'Abrir tudo':'Ver abrindo');$('tCasa').setAttribute('aria-pressed',emCasa());$('tCasa').textContent=emCasa()?'Ver a peça':'Casa toda';$('tCotas').hidden=emCasa();document.body.classList.toggle('casa',emCasa());const sb=document.querySelector('[data-send1]');sb.textContent=emCasa()?'Enviar a casa no WhatsApp':'Enviar este no WhatsApp';document.querySelector('.cap [data-add]').textContent=emCasa()?'Adicionar a casa à lista':'Adicionar à lista'};
 const entra=p=>{modoCasa=false;st.aberto=false;vaiPara(p);montaPainel();desenha();if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})};
 const desenha=()=>{guarda();if(!g3)return desenha2D();
- const ex={pessoa:st.pessoa,cotas:st.cotas,aberto:st.aberto,parede:st.parede};
+ const ex={pessoa:st.pessoa,cotas:st.cotas,aberto:st.aberto,parede:st.parede,noite};
  if(modoCasa)g3.casa(cfgCasa(),P,ex,entra);else g3.montar(JSON.parse(JSON.stringify(st)),P,ex);
  botoes();atualizaCap()};
 $('tCasa').onclick=()=>{guarda();modoCasa=!modoCasa;st.aberto=false;desenha()};
 $('tCentro').onclick=()=>g3&&g3.centralizar();
-window.ativa3D=api=>{g3=api;const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;desenha();
+$('tNoite').onclick=()=>{noite=!noite;$('tNoite').setAttribute('aria-pressed',noite);$('tNoiteT').textContent=noite?'Dia':'Noite';desenha()};
+window.ativa3D=api=>{g3=api;const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;$('tNoite').hidden=false;desenha();
  const dica=$('dica');dica.hidden=false;setTimeout(()=>dica.classList.add('fora'),4200);view.addEventListener('pointerdown',()=>dica.classList.add('fora'),{once:true})};
 
 /* ---------- resumo e lista ---------- */
