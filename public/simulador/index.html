@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de esquadrias | Esquadrias Mineirense</title>
+<meta name="claude:search" content="Simulador de esquadrias de alumínio e vidro. A pessoa escolhe a peça, o modelo, a medida, a cor do alumínio, o vidro e os acessórios, vê o desenho em escala com uma pessoa de referência e envia a lista pelo WhatsApp.">
+<meta name="description" content="Monte sua porta, janela, portão, box, guarda-corpo, fachada ou armário em alumínio e vidro, veja em escala e envie para orçamento pelo WhatsApp.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://esquadriasmineirense.com.br/simulador/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Simulador | Esquadrias Mineirense">
+<meta property="og:description" content="Monte sua esquadria sob medida, veja em escala e peça o orçamento pelo WhatsApp.">
+<meta property="og:url" content="https://esquadriasmineirense.com.br/simulador/">
+<meta property="og:image" content="https://esquadriasmineirense.com.br/og-logo.jpg">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0d0c0b;--coal:#171513;--coal2:#1f1c19;--off:#f5f1ea;--mute:#a99f90;--gold:#c8a464;--gold2:#e3cc95;--line:rgba(200,164,100,.24);--hh:69px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--off);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:40;background:rgba(13,12,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px max(3vw,14px);padding-left:max(3vw,14px,env(safe-area-inset-left));padding-right:max(3vw,14px,env(safe-area-inset-right))}
+header img{height:52px;width:auto;display:block}
+header nav{display:flex;align-items:center;gap:18px;font-size:14px;color:#d8cfbf}
+header nav a{text-decoration:none}
+header nav a:hover{color:var(--gold2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border:1px solid transparent;border-radius:2px;background:transparent;font-weight:500;font-size:15px;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.gold{background:var(--gold);color:#16120c}.gold:hover{background:var(--gold2)}
+.line{border-color:var(--line);color:var(--off)}.line:hover{border-color:var(--gold)}
+.zap{background:#1f9d55;color:#fff}.zap:hover{background:#23b061}
+.btn svg{width:20px;height:20px;flex:none}
+
+.app{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);min-height:calc(100svh - var(--hh))}
+.stage{position:sticky;top:var(--hh);height:calc(100svh - var(--hh));display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,#2b2723,#100f0d 78%);border-right:1px solid var(--line)}
+.view{position:relative;flex:1;min-height:0}
+.view svg{position:absolute;inset:0;width:100%;height:100%}
+.tools{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:2;pointer-events:none}
+.tools button{pointer-events:auto;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.66);backdrop-filter:blur(6px);color:#eee5d6;font-size:13px;border-radius:19px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
+.tools .play{margin-left:auto;background:var(--gold);color:#16120c;border-color:var(--gold);font-weight:600}
+.tools .play[aria-pressed="true"]{background:var(--gold2);color:#16120c}
+.cap{padding:14px 20px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;background:rgba(13,12,11,.6)}
+.cap h1{font-size:clamp(22px,2.3vw,30px)}
+.cap p{font-size:13.5px;color:var(--mute);margin-top:2px}
+.cap .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+.panel{padding:22px max(3vw,18px) 140px;padding-right:max(3vw,18px,env(safe-area-inset-right));background:var(--coal)}
+.intro h2{font-size:30px}
+.intro p{color:var(--mute);margin-top:6px;font-size:14px}
+.step{padding:20px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step h3{font-size:21px;display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.step h3 small{font-family:Inter,system-ui,sans-serif;font-size:12px;color:var(--mute);margin-left:auto;font-weight:400}
+.step h4{font-size:13px;font-weight:500;color:#d8cfbf;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13.5px;color:#e5dccd;transition:border-color .2s,background .2s}
+.card svg{width:40px;height:40px}
+.card:hover{border-color:var(--gold)}
+.card[aria-pressed="true"]{border-color:var(--gold);background:rgba(200,164,100,.14);color:var(--gold2)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{min-height:42px;padding:7px 13px;border:1px solid var(--line);background:transparent;color:#e5dccd;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left;line-height:1.25;transition:border-color .2s,background .2s,color .2s}
+.chips button small{display:block;font-size:11.5px;color:var(--mute)}
+.chips button:hover{border-color:var(--gold)}
+.chips button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#16120c;font-weight:500}
+.chips button[aria-pressed="true"] small{color:#3d3220}
+.sw{width:24px;height:24px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.3);background:var(--c);box-shadow:inset -3px -4px 6px rgba(0,0,0,.25),inset 2px 2px 4px rgba(255,255,255,.25)}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.sws button{justify-content:flex-start}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.dims label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute)}
+.dims input{width:100%;height:46px;padding:0 12px;background:#100f0d;border:1px solid var(--line);font-size:16px;color:var(--off)}
+.dims input:focus{border-color:var(--gold);outline:none}
+.hint{font-size:12.5px;color:var(--mute);margin-top:8px}
+.hint.warn{color:#e8b46a}
+.refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.refs button{padding:0;border:1px solid var(--line);aspect-ratio:1;overflow:hidden;background:#100f0d;cursor:zoom-in}
+.refs img{width:100%;height:100%;object-fit:cover;display:block}
+
+.lista{margin-top:4px;display:grid;gap:8px}
+.item{border:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;background:#13110f}
+.item b{font-weight:600;font-size:14.5px}
+.item p{grid-column:1;font-size:12.5px;color:var(--mute)}
+.item .x{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-items:start}
+.item .x button{width:36px;height:36px;border:1px solid var(--line);background:transparent;cursor:pointer;color:#d8cfbf}
+.vazio{font-size:13.5px;color:var(--mute);border:1px dashed var(--line);padding:14px}
+.form{display:grid;gap:10px;margin-top:14px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute)}
+.form input,.form select,.form textarea{width:100%;min-height:46px;padding:10px 12px;background:#100f0d;border:1px solid var(--line);font-size:16px;color:var(--off)}
+.form textarea{min-height:76px;resize:vertical}
+.send{margin-top:14px;width:100%;min-height:54px;font-size:16px;font-weight:600}
+.nota{font-size:12px;color:var(--mute);margin-top:10px}
+
+.bar{display:none}
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;color:var(--off)}
+dialog::backdrop{background:rgba(8,7,6,.94)}
+dialog[open]{display:grid;place-items:center}
+dialog img{max-width:94vw;max-height:84vh;object-fit:contain;display:block}
+dialog p{text-align:center;margin-top:10px;font-size:14px}
+dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:rgba(20,18,16,.8);color:var(--off);font-size:28px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:var(--gold);color:#16120c;padding:10px 18px;font-weight:600;font-size:14px;z-index:60;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* desenho */
+.mv{transition:transform 1.3s cubic-bezier(.45,0,.2,1);transform-box:fill-box}
+.shine{animation:sh 4.2s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes sh{0%{transform:translateX(-40%)}60%,100%{transform:translateX(140%)}}
+
+@media(max-width:900px){
+ header img{height:44px}
+ header nav .hm{display:none}
+ .app{grid-template-columns:minmax(0,1fr);min-height:0}
+ .stage{position:sticky;top:var(--hh);height:auto;z-index:20;border-right:0;border-bottom:1px solid var(--line)}
+ .view{flex:none;height:min(42svh,92vw)}
+ .tools{top:8px;left:8px;right:8px;gap:6px}
+ .tools button{min-height:34px;padding:0 10px;font-size:12px}
+ .cap{padding:9px 14px}
+ .cap h1{font-size:19px}
+ .cap p{display:none}
+ .cap .acts{display:none}
+ .panel{padding:16px 16px 120px}
+ .intro{display:none}
+ .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(13,12,11,.96);border-top:1px solid var(--line)}
+ .bar .btn{flex:1;min-height:48px;padding:0 10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.mv{transition:none}.shine{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="in">
+  <a href="/" aria-label="Voltar ao site"><img src="/logo.svg" alt="Esquadrias Mineirense" width="139" height="84"></a>
+  <nav><a class="hm" href="/#obras">Obras</a><a class="hm" href="/#duvidas">Dúvidas</a><a href="/">Voltar ao site</a></nav>
+ </div>
+</header>
+
+<main class="app">
+ <section class="stage" aria-label="Desenho da peça">
+  <div class="view" id="view">
+   <div class="tools">
+    <button type="button" id="tPessoa" aria-pressed="true" title="Mostrar uma pessoa de 1,70 m para comparar o tamanho">Pessoa 1,70 m</button>
+    <button type="button" id="tCotas" aria-pressed="true">Medidas</button>
+    <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
+   </div>
+  </div>
+  <div class="cap">
+   <div><h1 id="titulo"></h1><p id="resumo"></p></div>
+   <div class="acts"><button type="button" class="btn line" data-add>Adicionar à lista</button><button type="button" class="btn zap" data-send1>Enviar este no WhatsApp</button></div>
+  </div>
+ </section>
+
+ <section class="panel" aria-label="Opções">
+  <div class="intro step"><h2>Simulador</h2><p>Escolha a peça, a medida e o acabamento. O desenho fica em escala, ao lado de uma pessoa de 1,70 m. Junte quantas peças quiser na lista e mande tudo de uma vez pelo WhatsApp.</p></div>
+  <div id="steps"></div>
+  <div class="step" id="pedido">
+   <h3>Sua lista <small id="nItens"></small></h3>
+   <div class="lista" id="lista"></div>
+   <button type="button" class="btn line" style="width:100%;margin-top:10px" data-add>Adicionar a peça atual à lista</button>
+   <div class="form">
+    <label>Seu nome (opcional)<input id="fNome" autocomplete="name" maxlength="60"></label>
+    <label>Cidade da obra<select id="fCidade"></select></label>
+    <label>Observação (opcional)<textarea id="fObs" maxlength="400" placeholder="Ex.: obra em construção, preciso para março"></textarea></label>
+   </div>
+   <button type="button" class="btn zap send" id="enviar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Enviar lista no WhatsApp</button>
+   <p class="nota">Os desenhos são ilustrativos. A medida final é conferida na visita técnica, sem custo, antes de fabricar.</p>
+  </div>
+ </section>
+</main>
+
+<div class="bar">
+ <button type="button" class="btn line" data-add>Adicionar à lista</button>
+ <button type="button" class="btn zap" id="barSend">Enviar no WhatsApp</button>
+</div>
+
+<dialog id="dlg"><figure style="margin:0"><img id="dlgImg" alt=""><p id="dlgCap"></p></figure><button type="button" aria-label="Fechar" id="dlgX">&times;</button></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const WA='https://wa.me/5564999299800?text=';
+const CIDADES=['Mineiros','Jataí','Santa Rita do Araguaia','Alto Araguaia','Portelândia','Serranópolis','Chapadão do Céu','Alto Taquari','Alto Garças','Chapadão do Sul','Outra cidade'];
+
+/* cores do alumínio: [id, nome, cor do botão, base, clara, escura] */
+const CORES=[
+ ['preto','Preto fosco','#232323','#26262a','#4a4a50','#111113'],
+ ['branco','Branco','#f2f1ec','#ecebe6','#ffffff','#c9c7c0'],
+ ['grafite','Cinza grafite','#4a4d52','#4b4e53','#6d7177','#2f3134'],
+ ['bronze','Bronze','#4d3b2f','#4f3d30','#735a47','#2e231b'],
+ ['champagne','Champanhe','#c9b48d','#c6b18b','#e6d6b6','#9b8664'],
+ ['natural','Natural fosco','#b9bcbf','#b4b8bb','#dfe2e4','#8a8e92'],
+ ['freijo','Amadeirado claro','linear-gradient(135deg,#b9864f,#94643a)','wood1','#c99863','#7a5130'],
+ ['imbuia','Amadeirado escuro','linear-gradient(135deg,#6e4526,#4a2c17)','wood2','#8a5a36','#3a2212'],
+ ['inoxp','Inox polido','linear-gradient(135deg,#f4f6f7,#9aa1a6 50%,#e3e7ea)','#c9ced2','#ffffff','#80878c'],
+ ['inoxe','Inox escovado','linear-gradient(135deg,#d9dcde,#a5aaae)','#b5babd','#dde0e2','#8b9094']
+];
+const VIDROS=[
+ ['incolor','Incolor','linear-gradient(135deg,rgba(200,230,238,.95),rgba(130,170,185,.95))'],
+ ['fume','Fumê','linear-gradient(135deg,#6b6b6b,#2a2a2a)'],
+ ['verde','Verde','linear-gradient(135deg,#9fd0b4,#4f8f6c)'],
+ ['bronzev','Bronze','linear-gradient(135deg,#b08a63,#6b4c33)'],
+ ['jateado','Jateado','#e9ecec'],
+ ['espelhado','Espelhado','linear-gradient(135deg,#e6edf2,#7e93a6 50%,#cfd9e1)'],
+ ['refletivo','Refletivo azul','linear-gradient(135deg,#9fc2dc,#2f5f86 55%,#86b0cf)']
+];
+const VTINT={incolor:['#d7eef3',.28,'#9fc6d2',.38],fume:['#4a4a4a',.82,'#1f1f1f',.9],verde:['#9ed3b6',.5,'#4f8f6c',.6],bronzev:['#a8835e',.66,'#5e432d',.76],jateado:['#f3f5f5',.9,'#d9dfdf',.93],espelhado:['#e6edf2',1,'#7e93a6',1],refletivo:['#a9cbe3',.96,'#2f5f86',.97]};
+const ESP_PADRAO=['6 mm temperado','8 mm temperado','10 mm temperado','Laminado 8 mm (4+4)'];
+
+const PREENCH=[['lambri','Lambri horizontal'],['ripadoV','Ripado vertical'],['ripadoH','Ripado horizontal'],['chapa','Chapa lisa'],['vidro','Vidro'],['lambriVisor','Lambri com visor de vidro']];
+const PREENCH_PORTAO=[['lambri','Lambri horizontal'],['ripadoV','Ripado vertical'],['ripadoH','Ripado horizontal'],['chapa','Chapa lisa'],['visores','Lambri com visores de vidro'],['gradil','Gradil vazado']];
+
+const ic={
+ porta:'<rect x="13" y="5" width="22" height="38" rx="1"/><path d="M30 20v8"/>',
+ janela:'<rect x="6" y="10" width="36" height="26" rx="1"/><path d="M24 10v26M6 39h36"/>',
+ portao:'<rect x="4" y="12" width="40" height="28"/><path d="M10 12v28M16 12v28M22 12v28M28 12v28M34 12v28"/>',
+ box:'<path d="M10 6h28v36H10z"/><path d="M24 6v36M28 22v8"/><circle cx="17" cy="11" r="2"/>',
+ guarda:'<path d="M4 38h40M8 18v20M40 18v20M8 18h32"/><path d="M11 21h26v16H11z" opacity=".5"/>',
+ fachada:'<rect x="8" y="4" width="32" height="38"/><path d="M8 17h32M8 30h32M19 4v38M30 4v38"/>',
+ armario:'<rect x="6" y="22" width="36" height="20"/><path d="M4 22h40M22 22v20M12 28h6M28 28h6"/><rect x="8" y="6" width="32" height="11"/>'
+};
+
+/* peças: modelos com medidas comuns [largura, altura] em cm */
+const P={
+ porta:{n:'Porta',lim:[60,250,180,320],peitoril:0,
+  mod:[['pivotante','Pivotante',[[100,210],[120,240],[140,260],[160,280]]],['abrir','De abrir',[[70,210],[80,210],[90,210],[100,210]]],['correr','De correr (2 folhas)',[[150,210],[180,210],[200,210],[240,220]]]],
+  fill:PREENCH,fillD:'lambri',cor:['preto','branco','grafite','bronze','champagne','natural','freijo','imbuia'],corD:'preto',vidroD:'incolor',esp:ESP_PADRAO,
+  op:[['puxador','Puxador',[['t40','Tubular inox 40 cm'],['t60','Tubular inox 60 cm'],['t100','Tubular inox 1 m'],['t150','Tubular inox 1,5 m'],['emb','Embutido'],['mac','Maçaneta']],'t100'],
+      ['fech','Fechadura',[['comum','Comum'],['digital','Digital com biometria']],'comum']]},
+ janela:{n:'Janela',lim:[40,300,40,220],peitoril:100,
+  mod:[['correr2','De correr 2 folhas',[[100,100],[120,100],[150,120],[200,120]]],['correr4','De correr 4 folhas',[[200,120],[250,120],[300,150],[300,120]]],['veneziana','Veneziana de correr',[[120,120],[150,120],[180,120],[200,120]]],['maxim','Maxim-ar',[[60,60],[80,60],[100,60],[100,80]]],['basc','Basculante',[[40,40],[60,40],[60,60],[80,60]]]],
+  fill:null,cor:['preto','branco','grafite','bronze','champagne','natural','freijo','imbuia'],corD:'preto',vidroD:'incolor',esp:['4 mm comum','6 mm temperado','8 mm temperado','Laminado 6 mm (3+3)'],
+  op:[['tela','Tela mosquiteira',[['nao','Sem tela'],['sim','Com tela']],'nao']]},
+ portao:{n:'Portão',lim:[80,700,100,350],peitoril:0,
+  mod:[['correr','De correr',[[300,220],[350,240],[400,250],[500,250]]],['basc','Basculante',[[250,220],[300,240],[350,250],[400,260]]],['abrir2','De abrir (2 folhas)',[[250,200],[300,220],[350,220],[400,240]]],['social','Social (pedestre)',[[90,210],[100,210],[120,220],[120,240]]]],
+  fill:PREENCH_PORTAO,fillD:'ripadoV',cor:['preto','branco','grafite','bronze','champagne','natural','freijo','imbuia'],corD:'preto',vidroD:'fume',esp:['6 mm temperado','8 mm temperado','Laminado 8 mm (4+4)'],
+  op:[['auto','Automação',[['nao','Sem motor'],['sim','Com motor e controle']],'sim'],['soc','Portinhola embutida',[['nao','Não'],['sim','Sim, para pedestre']],'nao']]},
+ box:{n:'Box',lim:[60,220,180,280],peitoril:0,
+  mod:[['correr','De correr',[[80,190],[100,190],[120,190],[140,190]]],['abrir','De abrir',[[70,190],[80,190],[90,190],[100,190]]],['teto','Até o teto',[[100,250],[120,260],[140,260],[160,270]]]],
+  fill:null,cor:['preto','branco','natural','champagne','bronze','inoxp','inoxe'],corD:'preto',vidroD:'incolor',esp:['8 mm temperado','10 mm temperado'],
+  op:[['puxador','Puxador',[['tub','Tubular 30 cm'],['barra','Barra'],['concha','Concha']],'tub']]},
+ guarda:{n:'Guarda-corpo',lim:[50,1200,90,130],peitoril:0,
+  mod:[['torre','Vidro com torres de inox',[[200,110],[300,110],[400,110],[600,110]]],['perfil','Vidro em perfil (sem colunas)',[[200,110],[300,110],[400,110],[600,110]]],['tubular','Tubular (grade)',[[200,110],[300,110],[400,110],[600,110]]]],
+  fill:null,cor:['inoxp','inoxe','preto','branco','grafite','bronze','champagne'],corD:'inoxp',vidroD:'incolor',esp:['Laminado 8 mm (4+4)','Laminado 10 mm (5+5)','10 mm temperado'],
+  op:[['corr','Corrimão',[['sim','Com corrimão'],['nao','Sem corrimão']],'sim']]},
+ fachada:{n:'Fachada',lim:[150,1500,200,900],peitoril:0,
+  mod:[['pele','Pele de vidro',[[500,300],[600,600],[800,600],[1000,900]]],['montante','Com montantes aparentes',[[500,300],[600,600],[800,600],[1000,900]]],['porta','Com porta de entrada',[[500,300],[600,350],[800,600],[1000,600]]]],
+  fill:null,cor:['preto','branco','grafite','bronze','champagne','natural'],corD:'preto',vidroD:'espelhado',esp:['Laminado 8 mm (4+4)','Laminado 10 mm (5+5)','8 mm temperado'],
+  op:[]},
+ armario:{n:'Armário',lim:[40,400,40,240],peitoril:0,
+  mod:[['balcao','Balcão de cozinha',[[120,85],[160,85],[200,85],[240,90]]],['aereo','Aéreo',[[120,70],[160,70],[200,70],[240,80]]],['coluna','Paneleiro (coluna)',[[60,210],[70,210],[80,220],[90,230]]]],
+  fill:null,cor:['branco','preto','grafite','champagne','natural','freijo','imbuia'],corD:'branco',vidroD:'fume',esp:['4 mm comum','6 mm temperado'],
+  op:[['frente','Portas',[['lisa','Lisas'],['vidro','Com vidro'],['ripada','Ripadas']],'lisa'],['puxador','Puxador',[['perfil','Perfil puxador'],['barra','Barra inox'],['cava','Cava']],'perfil'],['gav','Gaveteiro',[['sim','Com gavetas'],['nao','Sem gavetas']],'sim']]}
+};
+const PAREDES=[['clara','Clara','#d9d1c3'],['concreto','Concreto','#9c9a95'],['grafite','Grafite','#45464a'],['tijolo','Tijolinho','#a35b3f']];
+
+/* fotos reais da galeria por peça */
+const FOTOS={porta:[['porta-pivotante','Porta pivotante'],['fachada-porta-pivotante-amadeirada','Porta pivotante amadeirada'],['porta-pivotante-preta-lambri','Porta pivotante preta em lambri'],['porta-amadeirada-vidro','Porta amadeirada com vidro'],['porta-correr-vidro-quarto','Porta de correr em vidro']],
+ janela:[['janelas-aluminio-preto','Janelas de alumínio preto'],['fachada-janelas-portao','Fachada com janelas'],['area-gourmet-portas-vidro','Área gourmet com vidro']],
+ portao:[['portao-ripado-preto','Portão ripado preto'],['portao-ripado-amadeirado','Portão ripado amadeirado'],['portao-branco-visores-vidro','Portão branco com visores'],['portao-lambri-preto','Portão preto em lambri'],['portao-social-ripado-branco','Portão social ripado']],
+ box:[['box-vidro-banheiro','Box de vidro temperado']],
+ guarda:[['sacada-guarda-corpo-vidro','Sacada com guarda-corpo de vidro'],['escada-guarda-corpo-vidro-inox','Escada com vidro e inox'],['guarda-corpo-inox-escada','Guarda-corpo de inox'],['corrimao-rampa-inox','Corrimão de rampa em inox']],
+ fachada:[['fachada-pele-vidro-noturna','Fachada em pele de vidro'],['pele-de-vidro-espelhada','Pele de vidro espelhada'],['pele-de-vidro-predio-publico','Pele de vidro'],['vitrine-comercial','Vitrine comercial']],
+ armario:[['armario-cozinha-branco','Armário de cozinha'],['cozinha-armarios-aluminio-branco','Armários de cozinha'],['gabinete-cozinha-aluminio-branco','Gabinete de cozinha'],['gaveteiro-aluminio','Gaveteiro de alumínio'],['painel-ripado-amadeirado','Painel e móvel amadeirado']]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const nome=(arr,id)=>(arr.find(x=>x[0]===id)||[,''])[1];
+
+const st={p:'porta',m:'pivotante',w:120,h:240,qtd:1,fill:'lambri',cor:'preto',vidro:'incolor',esp:'',op:{},parede:'clara',pessoa:true,cotas:true,aberto:false,custom:false};
+const padrao=p=>{const d=P[p];st.p=p;st.m=d.mod[0][0];[st.w,st.h]=d.mod[0][2][1]||d.mod[0][2][0];st.custom=false;st.fill=d.fillD||'';st.cor=d.corD;st.vidro=d.vidroD;st.esp=d.esp[p==='porta'?1:0];st.op={};d.op.forEach(o=>st.op[o[0]]=o[3]);st.qtd=1;st.aberto=false};
+
+/* ---------- painel ---------- */
+const stepsEl=$('steps');
+const chips=(k,arr,cur,sw)=>`<div class="${sw?'chips sws':'chips'}" data-k="${k}">${arr.map(([id,t,c,sub])=>`<button type="button" data-v="${id}" aria-pressed="${cur===id}">${sw?`<i class="sw" style="--c:${c}"></i>`:''}<span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`).join('')}</div>`;
+const montaPainel=()=>{const d=P[st.p],mod=d.mod.find(m=>m[0]===st.m);let n=1;const N=()=>String(n++).padStart(2,'0');
+ let h=`<div class="step"><h3>Peça</h3><div class="grid" data-k="p">${Object.entries(P).map(([k,v])=>`<button type="button" class="card" data-v="${k}" aria-pressed="${st.p===k}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic[k]}</svg>${v.n}</button>`).join('')}</div></div>`;
+ h+=`<div class="step"><h3>Modelo</h3>${chips('m',d.mod.map(m=>[m[0],m[1]]),st.m)}</div>`;
+ h+=`<div class="step"><h3>Medida <small>largura × altura</small></h3>${chips('size',mod[2].map(([w,a])=>[w+'x'+a,`${w} × ${a} cm`]).concat([['custom','Outra medida']]),st.custom?'custom':st.w+'x'+st.h)}
+  <div class="dims"><label>Largura (cm)<input id="iW" type="number" inputmode="numeric" min="${d.lim[0]}" max="${d.lim[1]}" value="${st.w}"></label><label>Altura (cm)<input id="iH" type="number" inputmode="numeric" min="${d.lim[2]}" max="${d.lim[3]}" value="${st.h}"></label><label>Quantidade<input id="iQ" type="number" inputmode="numeric" min="1" max="99" value="${st.qtd}"></label></div>
+  <p class="hint" id="dimHint">Aceitamos de ${d.lim[0]} a ${d.lim[1]} cm de largura e de ${d.lim[2]} a ${d.lim[3]} cm de altura. Medidas maiores, fale com a gente.</p></div>`;
+ if(d.fill&&!(st.p==='porta'&&st.m==='correr'))h+=`<div class="step"><h3>Preenchimento</h3>${chips('fill',d.fill,st.fill)}</div>`;
+ h+=`<div class="step"><h3>${st.p==='guarda'?'Acabamento das peças':'Cor do alumínio'}</h3>${chips('cor',d.cor.map(id=>{const c=CORES.find(x=>x[0]===id);return [id,c[1],c[2]]}),st.cor,1)}</div>`;
+ if(usaVidro())h+=`<div class="step"><h3>Vidro</h3>${chips('vidro',VIDROS.filter(v=>st.p!=='box'||['incolor','fume','bronzev','jateado'].includes(v[0])),st.vidro,1)}<h4>Espessura</h4>${chips('esp',d.esp.map(e=>[e,e]),st.esp)}</div>`;
+ d.op.forEach(o=>{if(st.p==='armario'&&o[0]==='gav'&&st.m!=='balcao')return;if(st.p==='portao'&&o[0]==='soc'&&!['correr','basc'].includes(st.m))return;if(st.p==='porta'&&o[0]==='puxador'&&st.m==='correr')return;h+=`<div class="step"><h3>${o[1]}</h3>${chips('op:'+o[0],o[2],st.op[o[0]])}</div>`});
+ h+=`<div class="step"><h3>Parede do desenho <small>só para visualizar</small></h3>${chips('parede',PAREDES,st.parede,1)}</div>`;
+ const f=FOTOS[st.p]||[];if(f.length)h+=`<div class="step"><h3>Obras que já entregamos</h3><div class="refs">${f.slice(0,3).map(([s,t])=>`<button type="button" data-foto="${s}" data-t="${esc(t)}" aria-label="Ampliar: ${esc(t)}"><img src="/img/obras/${s}-p.webp" alt="${esc(t)}" loading="lazy" decoding="async"></button>`).join('')}</div></div>`;
+ stepsEl.innerHTML=h;
+};
+const usaVidro=()=>{const p=st.p,f=st.fill;if(['janela','box','guarda','fachada'].includes(p))return st.p!=='guarda'||st.m!=='tubular';
+ if(p==='porta')return st.m==='correr'||f==='vidro'||f==='lambriVisor';if(p==='portao')return f==='visores';if(p==='armario')return st.op.frente==='vidro';return false};
+
+stepsEl.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');const fo=e.target.closest('button[data-foto]');
+ if(fo){$('dlgImg').src=`/img/obras/${fo.dataset.foto}.webp`;$('dlgImg').alt=fo.dataset.t;$('dlgCap').textContent=fo.dataset.t;const d=$('dlg');d.showModal?d.showModal():d.setAttribute('open','');return}
+ if(!b)return;const k=b.closest('[data-k]').dataset.k,v=b.dataset.v;
+ if(k==='p'){padrao(v);montaPainel();return desenha()}
+ if(k==='m'){st.m=v;const mod=P[st.p].mod.find(m=>m[0]===v);[st.w,st.h]=mod[2][1]||mod[2][0];st.custom=false;st.aberto=false;if(st.p==='porta'&&v==='correr')st.fill='vidro';montaPainel();return desenha()}
+ if(k==='size'){if(v==='custom'){st.custom=true;montaPainel();$('iW').focus();return}st.custom=false;[st.w,st.h]=v.split('x').map(Number);montaPainel();return desenha()}
+ if(k.startsWith('op:'))st.op[k.slice(3)]=v;else st[k]=v;
+ const muda=(k==='fill'||k==='op:frente');montaPainel();desenha();if(muda)return;
+});
+stepsEl.addEventListener('input',e=>{const t=e.target;if(!['iW','iH','iQ'].includes(t.id))return;const d=P[st.p];
+ if(t.id==='iQ'){st.qtd=Math.max(1,Math.min(99,parseInt(t.value)||1));return atualizaCap()}
+ const w=parseFloat($('iW').value),hh=parseFloat($('iH').value);const ok=w>=d.lim[0]&&w<=d.lim[1]&&hh>=d.lim[2]&&hh<=d.lim[3];
+ $('dimHint').classList.toggle('warn',!ok);if(!ok)return;st.w=w;st.h=hh;st.custom=true;
+ stepsEl.querySelectorAll('[data-k="size"] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='custom'));desenha()});
+
+/* ---------- desenho ---------- */
+const view=$('view');let uid=0;
+const corDe=id=>CORES.find(c=>c[0]===id);
+const desenha=()=>{const c=corDe(st.cor),wood=c[3].startsWith('wood');const base=wood?`url(#${c[3]})`:c[3];
+ const S=[];let gid=0;const clips=[];
+ const fillGl=()=>`url(#gl)`;
+ /* perfil com sombreado */
+ const pf=(x,y,w,h,v)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${v?'sv':'shh'})"/>`;
+ const lin=(x1,y1,x2,y2,o=.35,w=.35)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-opacity="${o}" stroke-width="${w}"/>`;
+ const vidro=(x,y,w,h)=>{const id='c'+(++gid);clips.push(`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`);
+  return `<g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gl)"/><path d="M${x} ${y+h*.75}L${x+w*.55} ${y}H${x+w*.7}L${x} ${y+h*1.05}Z" fill="#fff" opacity=".1"/><path d="M${x+w*.35} ${y+h}L${x+w} ${y+h*.2}V${y+h*.42}L${x+w*.58} ${y+h}Z" fill="#fff" opacity=".07"/><rect class="shine" x="${x-w*.4}" y="${y-5}" width="${Math.max(12,w*.18)}" height="${h+10}" fill="url(#shn)" transform="skewX(-14)"/></g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".3"/>`};
+ const inox=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/2}" fill="url(#inx)" stroke="#5f666b" stroke-width=".25"/>`;
+ /* preenchimento de folha */
+ const folha=(x,y,w,h,f)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/>`;
+  if(f==='lambri'||f==='lambriVisor'||f==='visores'){for(let yy=y+10;yy<y+h-1;yy+=10)s+=lin(x,yy,x+w,yy,.38,.45)+`<line x1="${x}" y1="${yy+.5}" x2="${x+w}" y2="${yy+.5}" stroke="#fff" stroke-opacity=".08" stroke-width=".4"/>`}
+  else if(f==='ripadoV'){s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0c0b0a"/>`;const n=Math.max(2,Math.round(w/10)),sw=w/n;for(let i=0;i<n;i++)s+=pf(x+i*sw+.9,y,sw-1.8,h,1)}
+  else if(f==='ripadoH'){s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0c0b0a"/>`;const n=Math.max(2,Math.round(h/10)),sh=h/n;for(let i=0;i<n;i++)s+=pf(x,y+i*sh+.9,w,sh-1.8,0)}
+  else if(f==='chapa'){s+=`<rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".4"/>`}
+  else if(f==='gradil'){s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#garagem)"/>`;s+=pf(x,y,w,6,0)+pf(x,y+h-6,w,6,0)+pf(x,y+h/2-2,w,4,0);for(let xx=x+3;xx<x+w-2;xx+=11)s+=pf(xx,y,3.2,h,1)}
+  else if(f==='vidro'){s+=vidro(x+7,y+7,w-14,h-14)}
+  if(f==='lambriVisor'){const vx=x+Math.min(14,w*.15);s+=pf(vx-2,y+12,Math.min(18,w*.22)+4,h-24,1)+vidro(vx,y+14,Math.min(18,w*.22),h-28)}
+  if(f!=='ripadoV'&&f!=='ripadoH'&&f!=='gradil')s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#shh)" opacity=".55"/>`;
+  return s+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".4"/>`};
+ const W=st.w,H=st.h,d=P[st.p];let sill=d.peitoril;if(st.p==='janela'&&['maxim','basc'].includes(st.m))sill=160;if(st.p==='armario'&&st.m==='aereo')sill=150;if(st.p==='armario'&&st.m==='balcao')sill=0;
+ const top=-(sill+H),bot=-sill;let fundo='interior';
+ let item='',extra='';
+ /* ---- porta ---- */
+ if(st.p==='porta'){const fr=5;item+=pf(-fr,top-fr,fr,H+fr,1)+pf(W,top-fr,fr,H+fr,1)+pf(-fr,top-fr,W+2*fr,fr,0);
+  if(st.m==='correr'){const lw=W/2+4;item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="url(#interior)"/>`+pf(0,top,W,4,0);
+   item+=`<g>${pf(0,top+4,lw,H-4,1)}${vidro(5,top+9,lw-10,H-14)}${pf(lw-5,top+4,5,H-4,1)}</g>`;
+   item+=`<g class="mv" data-open="translateX(${-(W/2-8)}px)">${pf(W-lw,top+4,lw,H-4,1)}${vidro(W-lw+5,top+9,lw-10,H-14)}<rect x="${W-lw+2}" y="${top+H*.45}" width="2" height="14" rx="1" fill="#000" opacity=".5"/></g>`}
+  else{const leaf=`<g class="mv" data-open="scaleX(.22)" style="transform-origin:left">${folha(0,top,W,H,st.fill)}${puxPorta(W,top,H)}${st.op.fech==='digital'?`<rect x="${W-11}" y="${top+H-112}" width="6" height="16" rx="1" fill="#0b0b0b" stroke="#444" stroke-width=".3"/><rect x="${W-10}" y="${top+H-110}" width="4" height="4" fill="#3b7bd6" opacity=".9"/>`:''}${st.m==='abrir'?[0.15,0.5,0.85].map(f=>`<rect x="-.6" y="${top+H*f-5}" width="1.6" height="10" fill="url(#inx)"/>`).join(''):''}</g>`;
+   item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="url(#interior)"/>`+leaf}
+ }
+ /* ---- janela ---- */
+ if(st.p==='janela'){const fr=5;fundo='ceu';item+=`<rect x="-8" y="${bot}" width="${W+16}" height="4" fill="#e8e2d6"/><rect x="-8" y="${bot+4}" width="${W+16}" height="1.5" fill="#000" opacity=".2"/>`;
+  item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="url(#ceu)"/><path d="M0 ${bot-H*.25}Q${W*.25} ${bot-H*.45} ${W*.5} ${bot-H*.3}T${W} ${bot-H*.35}V${bot}H0Z" fill="#5f7d5c" opacity=".75"/>`;
+  const sash=(x,y,w,h,mv,tipo)=>`<g${mv?` class="mv" data-open="${mv}"`:''}>${pf(x,y,w,h,1)}${tipo==='ven'?(()=>{let s=`<rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="#000" opacity=".5"/>`;for(let yy=y+5;yy<y+h-6;yy+=4.2)s+=pf(x+4,yy,w-8,3.4,0);return s})():vidro(x+4,y+4,w-8,h-8)}${st.op.tela==='sim'&&tipo!=='ven'?`<rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="url(#tela)"/>`:''}</g>`;
+  const ix=fr,iy=top+fr,iw=W-2*fr,ih=H-2*fr;
+  if(st.m==='correr2'){const sw=iw/2+2;item+=sash(ix,iy,sw,ih)+sash(ix+iw-sw,iy,sw,ih,`translateX(${-(iw/2-6)}px)`)}
+  if(st.m==='correr4'){const sw=iw/4+1.5;item+=sash(ix,iy,sw,ih)+sash(ix+iw-sw,iy,sw,ih)+sash(ix+sw-3,iy,sw,ih,`translateX(${-(sw-6)}px)`)+sash(ix+iw-2*sw+3,iy,sw,ih,`translateX(${sw-6}px)`)}
+  if(st.m==='veneziana'){const sw=iw/3+2;item+=sash(ix,iy,sw,ih,'', 'ven')+sash(ix+iw/2-sw/2,iy,sw,ih,'')+sash(ix+iw-sw,iy,sw,ih,`translateX(${-(sw-4)}px)`,'ven')}
+  if(st.m==='maxim')item+=`<g class="mv" data-open="scaleY(.86) skewX(-2deg)" style="transform-origin:top">${sash(ix,iy,iw,ih)}<rect x="${ix+iw/2-6}" y="${iy+ih-4}" width="12" height="2" rx="1" fill="url(#inx)"/></g>`;
+  if(st.m==='basc'){const n=Math.max(2,Math.round(ih/20)),lh=ih/n;for(let i=0;i<n;i++)item+=`<g class="mv" data-open="scaleY(.35)" style="transform-origin:center">${pf(ix,iy+i*lh,iw,lh,0)}${vidro(ix+2,iy+i*lh+2,iw-4,lh-4)}</g>`}
+  item+=pf(0,top,fr,H,1)+pf(W-fr,top,fr,H,1)+pf(0,top,W,fr,0)+pf(0,bot-fr,W,fr,0);
+ }
+ /* ---- portão ---- */
+ if(st.p==='portao'){fundo='garagem';const fr=6;item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="url(#garagem)"/>`;
+  const painel=(x,w,f)=>{let s=pf(x,top,w,H,1)+folha(x+fr,top+fr,w-2*fr,H-2*fr,f==='visores'?'lambri':f);
+   if(f==='visores'){const n=Math.max(1,Math.round((w-2*fr)/110)),vw=(w-2*fr-8*(n+1))/n;for(let i=0;i<n;i++)s+=pf(x+fr+8+i*(vw+8)-2,top+fr+10,vw+4,Math.min(40,H*.18)+4,0)+vidro(x+fr+8+i*(vw+8),top+fr+12,vw,Math.min(40,H*.18))}
+   return s};
+  if(st.m==='abrir2'){const lw=W/2-.5;item+=`<g class="mv" data-open="scaleX(.18)" style="transform-origin:left">${painel(0,lw,st.fill)}</g><g class="mv" data-open="scaleX(.18)" style="transform-origin:right">${painel(W-lw,lw,st.fill)}</g>`}
+  else if(st.m==='basc')item+=`<g class="mv" data-open="scaleY(.12)" style="transform-origin:top">${painel(0,W,st.fill)}${socio(W,top,H)}</g>`;
+  else if(st.m==='social')item+=`<g class="mv" data-open="scaleX(.22)" style="transform-origin:left">${painel(0,W,st.fill)}<rect x="${W-14}" y="${top+H-112}" width="6" height="16" rx="1" fill="#111"/></g>`;
+  else item+=`<g class="mv" data-open="translateX(${-W*.82}px)">${painel(0,W,st.fill)}${socio(W,top,H)}</g>`+pf(-4,bot-2,W*2,2,0);
+  if(st.op.auto==='sim'&&st.m!=='social')extra+=`<g><rect x="${st.m==='correr'?W+8:W-34}" y="${st.m==='correr'?bot-24:top-16}" width="26" height="${st.m==='correr'?24:12}" rx="2" fill="#1a1a1a" stroke="#555" stroke-width=".3"/><circle cx="${st.m==='correr'?W+21:W-21}" cy="${st.m==='correr'?bot-12:top-10}" r="2" fill="#e8922e"/></g>`;
+ }
+ /* ---- box ---- */
+ if(st.p==='box'){fundo='azulejo';const pr=2.5,topo=st.m==='teto'?top:top;
+  item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="url(#azul)"/><rect x="${W*.62}" y="${top+18}" width="2.4" height="26" fill="url(#inx)"/><rect x="${W*.62-8}" y="${top+42}" width="18" height="3" rx="1.5" fill="url(#inx)"/><circle cx="${W*.62+1}" cy="${top+46}" r="6" fill="url(#inx)"/><rect x="${W*.3}" y="${bot-1.5}" width="10" height="1.5" fill="#777"/>`;
+  const pux=x=>st.op.puxador==='barra'?`<rect x="${x}" y="${bot-H*.62}" width="2.6" height="${H*.38}" rx="1.3" fill="url(#inx)"/>`:st.op.puxador==='concha'?`<rect x="${x}" y="${bot-110}" width="3" height="10" rx="1.5" fill="url(#inx)"/>`:`<rect x="${x}" y="${bot-125}" width="2.4" height="30" rx="1.2" fill="url(#inx)"/>`;
+  if(st.m==='correr'||st.m==='teto'){const lw=W/2+3;item+=`<g>${vidro(pr,top+pr+1,lw,H-pr*2-1)}</g><g class="mv" data-open="translateX(${-(W/2-12)}px)">${vidro(W-pr-lw,top+pr+3,lw,H-pr*2-3)}${pux(W-pr-lw+5)}</g>`+pf(0,top,W,pr+1,0)}
+  else{const fw=W*.42;item+=vidro(pr,top+pr,fw,H-2*pr)+`<g class="mv" data-open="scaleX(.3)" style="transform-origin:right">${vidro(pr+fw+.6,top+pr,W-2*pr-fw-.6,H-2*pr)}${pux(pr+fw+6)}</g>`+`<rect x="${W-pr-1.5}" y="${top+20}" width="2" height="8" fill="url(#inx)"/><rect x="${W-pr-1.5}" y="${bot-28}" width="2" height="8" fill="url(#inx)"/>`}
+  item+=pf(0,top,pr,H,1)+pf(W-pr,top,pr,H,1)+pf(0,bot-pr,W,pr,0);
+ }
+ /* ---- guarda-corpo ---- */
+ if(st.p==='guarda'){fundo='ceu';item+=`<rect x="-30" y="${bot}" width="${W+60}" height="14" fill="#cfc7b9"/><rect x="-30" y="${bot}" width="${W+60}" height="2" fill="#fff" opacity=".3"/>`;
+  const vao=st.m==='tubular'?120:Math.min(120,W);const n=Math.max(1,Math.ceil(W/vao)),pw=W/n;
+  if(st.m==='torre'){for(let i=0;i<n;i++)item+=vidro(i*pw+3,top+6,pw-6,H-10);for(let i=0;i<=n;i++){const x=Math.min(W-4,Math.max(0,i*pw-2));item+=pf(x,top+(st.op.corr==='sim'?4:0),4,H-(st.op.corr==='sim'?4:0),1)+`<circle cx="${x+2}" cy="${top+H*.3}" r="1.6" fill="#666"/><circle cx="${x+2}" cy="${top+H*.75}" r="1.6" fill="#666"/>`}}
+  if(st.m==='perfil'){for(let i=0;i<n;i++)item+=vidro(i*pw+.5,top+4,pw-1,H-4);item+=pf(-1,bot-10,W+2,10,0)}
+  if(st.m==='tubular'){for(let x=0;x<=W;x+=11)item+=pf(Math.min(x,W-1.6),top+6,1.6,H-8,1);item+=pf(0,bot-6,W,3,0);for(let i=0;i<=n;i++){const x=Math.min(W-4.5,i*pw);item+=pf(x,top,4.5,H,1)}}
+  if(st.op.corr==='sim')item+=`<rect x="-2" y="${top-1}" width="${W+4}" height="5" rx="2.5" fill="${base}"/><rect x="-2" y="${top-1}" width="${W+4}" height="5" rx="2.5" fill="url(#shh)"/>`;
+ }
+ /* ---- fachada ---- */
+ if(st.p==='fachada'){fundo='predio';const juntas=st.m==='montante'?6:1.6;const cols=Math.max(2,Math.round(W/125)),rows=Math.max(1,Math.round(H/150));const cw=W/cols,rh=H/rows;
+  item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="url(#predio)"/>`;for(let r=1;r<rows;r++)item+=`<rect x="0" y="${top+r*rh-6}" width="${W}" height="12" fill="#2b2622" opacity=".6"/>`;
+  let porta=null;if(st.m==='porta'){const pw=Math.min(160,cw*1.2),ph=Math.min(250,H-20);porta=[W/2-pw/2,bot-ph,pw,ph]}
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=c*cw+juntas/2,y=top+r*rh+juntas/2,w=cw-juntas,h=rh-juntas;
+   if(porta&&r===rows-1&&x+w>porta[0]&&x<porta[0]+porta[2]){const y2=Math.min(y+h,porta[1]-juntas);if(y2-y>8)item+=vidro(x,y,w,y2-y);continue}item+=vidro(x,y,w,h)}
+  item+=pf(0,top,W,juntas,0)+pf(0,bot-juntas,W,juntas,0);for(let c=0;c<=cols;c++)item+=pf(Math.min(W-juntas,c*cw-juntas/2<0?0:c*cw-juntas/2),top,juntas,H,1);for(let r=1;r<rows;r++)item+=pf(0,top+r*rh-juntas/2,W,juntas,0);
+  if(porta){const [px,py,pw,ph]=porta;item+=pf(px-5,py-5,pw+10,ph+5,1)+`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="url(#interior)"/><g class="mv" data-open="scaleX(.22)" style="transform-origin:left">${pf(px,py,pw,ph,1)}${vidro(px+7,py+7,pw-14,ph-14)}${inox(px+pw-14,py+ph-160,3,100)}</g>`}
+ }
+ /* ---- armário ---- */
+ if(st.p==='armario'){fundo='cozinha';const fr=st.op.frente,pux=st.op.puxador;
+  const porta=(x,y,w,h,mv,orig)=>{let s=`<g${mv?` class="mv" data-open="${mv}" style="transform-origin:${orig}"`:''}>`;s+=fr==='ripada'?folha(x,y,w,h,'ripadoV'):pf(x,y,w,h,1)+`<rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".35"/>`;
+   if(fr==='vidro')s+=`<rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" fill="#14110e"/><rect x="${x+5}" y="${y+h*.45}" width="${w-10}" height="1" fill="#5b5148"/>`+vidro(x+5,y+5,w-10,h-10);
+   s+=pux==='barra'?`<rect x="${orig==='left'?x+w-6:x+3.5}" y="${y+h/2-(Math.min(30,h*.4))/2}" width="2.2" height="${Math.min(30,h*.4)}" rx="1.1" fill="url(#inx)"/>`:pux==='perfil'?`<rect x="${x}" y="${st.m==='aereo'?y+h-2:y}" width="${w}" height="2" fill="url(#inx)" opacity=".85"/>`:`<rect x="${x}" y="${st.m==='aereo'?y+h-3:y}" width="${w}" height="3" fill="#000" opacity=".45"/>`;
+   return s+'</g>'};
+  if(st.m==='balcao'){const tampo=3,rod=10,y0=top+tampo,hc=H-tampo-rod;item+=`<rect x="-1" y="${top}" width="${W+2}" height="${tampo}" fill="#141414"/><rect x="-1" y="${top}" width="${W+2}" height=".8" fill="#fff" opacity=".18"/><rect x="2" y="${bot-rod}" width="${W-4}" height="${rod}" fill="#111"/>`;
+   let x=0;if(st.op.gav==='sim'){const gw=Math.min(50,W*.35),n=4,gh=hc/n;for(let i=0;i<n;i++)item+=pf(.3,y0+i*gh+.3,gw-.6,gh-.6,0)+`<rect x="${gw/2-7}" y="${y0+i*gh+(pux==='perfil'||pux==='cava'?.5:gh/2-1)}" width="14" height="${pux==='cava'?2.4:1.8}" rx=".9" fill="${pux==='cava'?'#000':'url(#inx)'}" opacity="${pux==='cava'?.45:1}"/>`;x=gw}
+   const rest=W-x,n=Math.max(1,Math.round(rest/50)),dw=rest/n;for(let i=0;i<n;i++)item+=porta(x+i*dw+.3,y0+.3,dw-.6,hc-.6,i%2?'scaleX(.15)':'scaleX(.15)',i%2?'right':'left')}
+  else{const n=Math.max(1,Math.round(W/(st.m==='coluna'?45:50))),dw=W/n;item+=`<rect x="0" y="${top}" width="${W}" height="${H}" fill="#0f0d0b"/>`;
+   if(st.m==='coluna'){const h1=H*.42;for(let i=0;i<n;i++){item+=porta(i*dw+.3,top+.3,dw-.6,h1-.6,'scaleX(.15)',i%2?'right':'left')+porta(i*dw+.3,top+h1+.3,dw-.6,H-h1-.6,'scaleX(.15)',i%2?'right':'left')}}
+   else for(let i=0;i<n;i++)item+=porta(i*dw+.3,top+.3,dw-.6,H-.6,'scaleX(.15)',i%2?'right':'left')}
+ }
+
+ /* cena */
+ const par=PAREDES.find(p=>p[0]===st.parede);const parede=fundo==='azulejo'?'url(#azul)':par[2];
+ const pessoaX=st.pessoa?-(st.p==='fachada'?90:70):0;const margem=Math.max(W,H)*.14+30;
+ let minX=Math.min(-25,pessoaX-30)-(st.p==='portao'&&st.m==='correr'?W*.15:0),maxX=W+(st.cotas?(sill>0?70:45):25)+(st.p==='portao'&&st.op.auto==='sim'&&st.m==='correr'?30:0),minY=Math.min(top-(st.p==='portao'&&st.op.auto==='sim'&&st.m==='basc'?24:20),st.pessoa?-185:0)-14,maxY=30+(st.cotas?22:0);
+ const vw=maxX-minX,vh=maxY-minY,box=view.getBoundingClientRect(),ar=(box.width||800)/(box.height||600);let VX=minX,VY=minY,VW=vw,VH=vh;
+ if(vw/vh<ar){VW=vh*ar;VX=minX-(VW-vw)/2}else{VH=vw/ar;VY=minY-(VH-vh)*.62}
+ const pad=VW*.04;VX-=pad;VY-=pad;VW+=pad*2;VH+=pad*2;
+ const k=VW/(box.width||800);const fs=13*k;
+ let cot='';const cc=(st.parede==='clara'||fundo==='azulejo')?'#4a3d2c':'#e3cc95';if(st.cotas){const y=bot+12+(st.p==='guarda'?14:0)+(st.p==='janela'?6:0),x=W+16;
+  cot+=`<g stroke="${cc}" stroke-width="${1.3*k}" fill="none"><path d="M0 ${y}H${W}M0 ${y-4*k}v${8*k}M${W} ${y-4*k}v${8*k}"/><path d="M${x} ${top}V${bot}M${x-4*k} ${top}h${8*k}M${x-4*k} ${bot}h${8*k}"/></g>`;
+  cot+=`<g font-family="Inter,sans-serif" font-size="${fs}" font-weight="600" fill="#f5f1ea" text-anchor="middle"><rect x="${W/2-28*k}" y="${y-9*k}" width="${56*k}" height="${18*k}" rx="${3*k}" fill="#0d0c0b" opacity=".85"/><text x="${W/2}" y="${y+4.6*k}">${fmt(W)} cm</text><g transform="translate(${x} ${(top+bot)/2}) rotate(-90)"><rect x="${-28*k}" y="${-9*k}" width="${56*k}" height="${18*k}" rx="${3*k}" fill="#0d0c0b" opacity=".85"/><text y="${4.6*k}">${fmt(H)} cm</text></g></g>`;
+  if(sill>0)cot+=`<g stroke="${cc}" stroke-width="${1.2*k}" stroke-dasharray="${4*k} ${3*k}" fill="none"><path d="M${x} ${bot}V0"/></g>`+(()=>{const lw=116*k,cabe=x+5*k+lw<VX+VW,lx=cabe?x+5*k:x-5*k-lw;return `<g font-family="Inter,sans-serif" font-size="${fs*.9}" font-weight="600"><rect x="${lx}" y="${-sill/2-9*k}" width="${lw}" height="${18*k}" rx="${3*k}" fill="#0d0c0b" opacity=".85"/><text x="${lx+lw/2}" y="${-sill/2+4.2*k}" fill="#f5f1ea" text-anchor="middle">${fmt(sill)} cm do chão</text></g>`})()}
+ const pessoa=st.pessoa?`<g transform="translate(${pessoaX} 0)" fill="#1b1916" opacity=".78"><circle cx="0" cy="-158" r="11"/><path d="M-17 -142Q0 -147 17 -142L21 -88Q22 -82 16 -82L13 -84 11 -44 10 0H2L0 -46-2 0H-10L-11 -44-13 -84-16 -82Q-22 -82-21 -88Z"/><text x="0" y="${12*k+6}" font-family="Inter,sans-serif" font-size="${fs*.85}" fill="#d8cfbf" text-anchor="middle" opacity="1">1,70 m</text></g>`:'';
+ const vt=VTINT[st.vidro]||VTINT.incolor;
+ const sombra=`<rect x="${-6}" y="${top-4}" width="${W+12}" height="${H+8}" fill="#000" opacity=".22" filter="url(#bl)" transform="translate(3 4)"/>`;
+ const svg=`<svg viewBox="${VX} ${VY} ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>
+  <linearGradient id="sv" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+  <linearGradient id="shh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".4" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <pattern id="wood1" width="14" height="240" patternUnits="userSpaceOnUse"><rect width="14" height="240" fill="#a7744a"/><path d="M2 0c1 60-1 120 .5 240M6 0c-1 80 1.5 150 0 240M10 0c1 70-1.5 140 .5 240" stroke="#c18d5c" stroke-width=".9" fill="none" opacity=".8"/><path d="M4 0v240M12 0c.5 90-1 170 0 240" stroke="#7d532f" stroke-width=".45" fill="none" opacity=".8"/></pattern>
+  <pattern id="wood2" width="14" height="240" patternUnits="userSpaceOnUse"><rect width="14" height="240" fill="#5b3820"/><path d="M2 0c1 60-1 120 .5 240M6 0c-1 80 1.5 150 0 240M10 0c1 70-1.5 140 .5 240" stroke="#7a4e2e" stroke-width=".9" fill="none" opacity=".8"/><path d="M4 0v240M12 0c.5 90-1 170 0 240" stroke="#3a2212" stroke-width=".45" fill="none" opacity=".8"/></pattern>
+  <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${vt[0]}" stop-opacity="${vt[1]}"/><stop offset="1" stop-color="${vt[2]}" stop-opacity="${vt[3]}"/></linearGradient>
+  <linearGradient id="shn" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="inx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#9aa1a6"/><stop offset="1" stop-color="#e3e7ea"/></linearGradient>
+  <linearGradient id="interior" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4c3b"/><stop offset=".55" stop-color="#8a7258"/><stop offset="1" stop-color="#3f3328"/></linearGradient>
+  <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb0d4"/><stop offset="1" stop-color="#d6e7ef"/></linearGradient>
+  <linearGradient id="garagem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2622"/><stop offset="1" stop-color="#4b443c"/></linearGradient>
+  <linearGradient id="predio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a332c"/><stop offset="1" stop-color="#6b5a47"/></linearGradient>
+  <pattern id="azul" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e9e6e0"/><path d="M30 0H0V30" fill="none" stroke="#c9c3b8" stroke-width=".5"/></pattern>
+  <pattern id="tela" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><path d="M1.6 0H0V1.6" fill="none" stroke="#222" stroke-width=".18" opacity=".55"/></pattern>
+  <pattern id="tij" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#a35b3f"/><path d="M0 .3H24M0 6.3H24M12 .3V6.3M0 6.3V12.3M24 6.3V12.3" stroke="#d8c3ad" stroke-width=".6"/></pattern>
+  <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d8274"/><stop offset="1" stop-color="#4b443c"/></linearGradient>
+  <filter id="bl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${Math.max(2,Math.max(W,H)*.012)}"/></filter>
+  ${clips.join('')}</defs>
+  <rect x="${VX}" y="${VY}" width="${VW}" height="${-VY}" fill="${st.parede==='tijolo'&&fundo!=='azulejo'?'url(#tij)':parede}"/><rect x="${VX}" y="${VY}" width="${VW}" height="${-VY}" fill="url(#shh)" opacity=".35"/>
+  <rect x="${VX}" y="0" width="${VW}" height="${VY+VH}" fill="url(#chao)"/><rect x="${VX}" y="0" width="${VW}" height="1.2" fill="#000" opacity=".25"/>
+  ${pessoa}${sombra}${item}${extra}${cot}</svg>`;
+ const old=view.querySelector('svg');if(old)old.remove();view.insertAdjacentHTML('beforeend',svg);
+ aplicaAbertura(false);atualizaCap()};
+
+function puxPorta(W,top,H){const p=st.op.puxador;if(p==='emb')return `<rect x="${W-12}" y="${top+H-130}" width="4" height="36" rx="1" fill="#000" opacity=".55"/>`;
+ if(p==='mac')return `<rect x="${W-12}" y="${top+H-108}" width="3" height="10" rx="1" fill="url(#inx)"/><rect x="${W-24}" y="${top+H-105}" width="14" height="2.6" rx="1.3" fill="url(#inx)"/>`;
+ const L={t40:40,t60:60,t100:100,t150:150}[p]||100,y=top+H-105-L/2;return `<rect x="${W-13}" y="${y+4}" width="1.4" height="3" fill="#888"/><rect x="${W-13}" y="${y+L-7}" width="1.4" height="3" fill="#888"/><rect x="${W-11.8}" y="${y}" width="3.2" height="${L}" rx="1.6" fill="url(#inx)" stroke="#5f666b" stroke-width=".25"/>`}
+function socio(W,top,H){if(st.op.soc!=='sim')return '';const bot=top+H,pw=Math.min(95,W*.3),ph=Math.min(210,H-12);return `<rect x="10" y="${bot-ph-6}" width="${pw}" height="${ph}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".7"/><rect x="${10+pw-10}" y="${bot-110}" width="3" height="12" rx="1.5" fill="url(#inx)"/>`}
+
+const aplicaAbertura=anim=>{view.querySelectorAll('.mv').forEach(g=>{if(!anim)g.style.transition='none';g.style.transform=st.aberto?g.dataset.open:'none';if(!anim){g.getBoundingClientRect();g.style.transition=''}});$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':'Ver abrindo';
+ $('tAbrir').hidden=!view.querySelector('.mv')};
+$('tAbrir').onclick=()=>{st.aberto=!st.aberto;aplicaAbertura(true)};
+$('tPessoa').onclick=()=>{st.pessoa=!st.pessoa;$('tPessoa').setAttribute('aria-pressed',st.pessoa);desenha()};
+$('tCotas').onclick=()=>{st.cotas=!st.cotas;$('tCotas').setAttribute('aria-pressed',st.cotas);desenha()};
+
+/* ---------- resumo e lista ---------- */
+const descr=s=>{const d=P[s.p],mod=d.mod.find(m=>m[0]===s.m)[1];const L=[];
+ L.push(`Medida: ${fmt(s.w)} × ${fmt(s.h)} cm`);
+ const cor=corDe(s.cor)[1];L.push(`${s.p==='guarda'?'Acabamento':'Alumínio'}: ${cor.toLowerCase()}`);
+ if(d.fill&&!(s.p==='porta'&&s.m==='correr'))L.push(`Preenchimento: ${nome(d.fill,s.fill).toLowerCase()}`);
+ const sv={...st};Object.assign(st,s);const uv=usaVidro();Object.assign(st,sv);
+ if(uv)L.push(`Vidro: ${nome(VIDROS,s.vidro).toLowerCase()}, ${s.esp}`);
+ d.op.forEach(o=>{if(s.p==='armario'&&o[0]==='gav'&&s.m!=='balcao')return;if(s.p==='portao'&&o[0]==='soc'&&!['correr','basc'].includes(s.m))return;if(s.p==='porta'&&o[0]==='puxador'&&s.m==='correr')return;L.push(`${o[1]}: ${nome(o[2],s.op[o[0]]).toLowerCase()}`)});
+ return {t:`${d.n} ${mod.toLowerCase()}`,L}};
+const atualizaCap=()=>{const r=descr(st);$('titulo').textContent=`${r.t}${st.qtd>1?` (${st.qtd} un.)`:''}`;$('resumo').textContent=r.L.join(' · ')};
+
+let lista=[];try{lista=JSON.parse(localStorage.getItem('em_sim')||'[]')}catch(e){}
+const salva=()=>{try{localStorage.setItem('em_sim',JSON.stringify(lista))}catch(e){}};
+const snap=()=>JSON.parse(JSON.stringify({p:st.p,m:st.m,w:st.w,h:st.h,qtd:st.qtd,fill:st.fill,cor:st.cor,vidro:st.vidro,esp:st.esp,op:st.op}));
+const montaLista=()=>{$('nItens').textContent=lista.length?`${lista.length} ${lista.length>1?'peças':'peça'}`:'';
+ $('lista').innerHTML=lista.length?lista.map((s,i)=>{const r=descr(s);return `<div class="item"><b>${i+1}. ${esc(r.t)}${s.qtd>1?` (${s.qtd} un.)`:''}</b><p>${esc(r.L.join(' · '))}</p><div class="x"><button type="button" data-ed="${i}" aria-label="Editar">✎</button><button type="button" data-rm="${i}" aria-label="Remover">×</button></div></div>`}).join(''):'<p class="vazio">Nenhuma peça na lista ainda. Monte a peça e toque em "Adicionar à lista".</p>';
+ $('barSend').textContent=lista.length?`Enviar lista (${lista.length})`:'Enviar no WhatsApp'};
+$('lista').addEventListener('click',e=>{const r=e.target.closest('[data-rm]'),ed=e.target.closest('[data-ed]');
+ if(r){lista.splice(+r.dataset.rm,1);salva();montaLista()}
+ if(ed){const s=lista[+ed.dataset.ed];Object.assign(st,JSON.parse(JSON.stringify(s)));st.custom=!P[st.p].mod.find(m=>m[0]===st.m)[2].some(([w,h])=>w===st.w&&h===st.h);lista.splice(+ed.dataset.ed,1);salva();montaLista();montaPainel();desenha();scrollTo({top:0,behavior:'smooth'});toast('Peça de volta no simulador para editar')}});
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{lista.push(snap());salva();montaLista();toast(`Adicionado: ${descr(st).t}`)});
+const texto=itens=>{let t='Olá! Montei no simulador do site:\n';itens.forEach((s,i)=>{const r=descr(s);t+=`\n${i+1}) ${r.t}${s.qtd>1?` — ${s.qtd} unidades`:''}\n${r.L.map(l=>'• '+l).join('\n')}\n`});
+ const n=$('fNome').value.trim(),c=$('fCidade').value,o=$('fObs').value.trim();if(n)t+=`\nNome: ${n}`;if(c)t+=`\nCidade: ${c}`;if(o)t+=`\nObs.: ${o}`;t+='\n\nPode me passar um orçamento?';return t};
+const abreZap=itens=>{const a=document.createElement('a');a.href=WA+encodeURIComponent(texto(itens));a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Simulador: enviar no WhatsApp');document.body.appendChild(a);a.click();a.remove()};
+$('enviar').onclick=()=>abreZap(lista.length?lista:[snap()]);
+$('barSend').onclick=()=>{if(lista.length)abreZap(lista);else abreZap([snap()])};
+document.querySelector('[data-send1]').onclick=()=>abreZap([snap()]);
+$('fCidade').innerHTML='<option value="">Selecione</option>'+CIDADES.map(c=>`<option>${c}</option>`).join('');
+$('dlgX').onclick=()=>$('dlg').close();$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+/* começa por um parâmetro ?peca=portao, se vier da página inicial */
+const q=new URLSearchParams(location.search).get('peca');padrao(P[q]?q:'porta');
+const hdr=document.querySelector('header');const hh=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');hh();
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(desenha,80)}).observe(view);
+montaPainel();montaLista();desenha();
+}
+</script>
+<script>
+/* contagem de visitas e cliques (invisível; os números ficam com a empresa) */
+(function(){try{
+ var q=new URLSearchParams(location.search);
+ if(q.has('naoconta'))localStorage.setItem('em_nc','1');
+ if(q.has('conta'))localStorage.removeItem('em_nc');
+ if(localStorage.getItem('em_nc'))return;
+ var u=q.get('utm_source')||'';
+ var env=function(t,x){var d={t:t,p:location.pathname,r:document.referrer,u:u};for(var k in x)d[k]=x[k];d=JSON.stringify(d);
+  if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/ev',d)))fetch('/api/ev',{method:'POST',body:d,keepalive:true});};
+ var hoje=new Date().toDateString(),n=0;if(localStorage.getItem('em_v')!==hoje){localStorage.setItem('em_v',hoje);n=1}
+ env('visita',{n:n});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href,
+  t=/wa\.me\//.test(h)?'whatsapp':/instagram\.com/.test(h)?'instagram':/google\.[^/]+\/maps/.test(h)?'mapa':/g\.page\/.*review/.test(h)?'avaliacao':'';
+  if(t)env(t,{b:(a.getAttribute('aria-label')||(a.innerText||a.textContent)).replace(/\s+/g,' ').trim().slice(0,40)});},true);
+}catch(e){}})();
+</script>
+</body>
+</html>

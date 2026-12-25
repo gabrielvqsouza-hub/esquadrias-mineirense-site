@@ -132,6 +132,7 @@ figure{margin:0}
 .cfg-res{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
 .cfg-res b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:600;line-height:1.1}
 .cfg-res span{font-size:14px;color:#a99f90}
+.cfg-btns{display:flex;flex-wrap:wrap;gap:10px}
 .cfg-fotos{margin-top:26px}
 .cfg-fotos p{font-size:14px;color:#cfc6b8;margin-bottom:10px}
 .cfg-fotos div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -139,7 +140,7 @@ figure{margin:0}
 .cfg-fotos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
 .cfg-fotos button:hover img{transform:scale(1.06)}
 .cfg-fotos button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-@media(max-width:860px){.cfg{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cfg-ctrl,.cfg-stage,.cfg-out{grid-column:1;grid-row:auto}.cfg-stage{order:-1;position:sticky;top:var(--hh,84px);transition:top .5s cubic-bezier(.2,.7,.2,1);z-index:3;margin:0 -16px;padding:0 16px 10px;background:var(--coal)}.cfg-ctrl{padding-top:14px}.cfg-step{padding:16px 0}.cfg-step h3{font-size:19px;margin-bottom:10px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}.cfg-fotos div{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cfg-res .btn{width:100%}}
+@media(max-width:860px){.cfg{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cfg-ctrl,.cfg-stage,.cfg-out{grid-column:1;grid-row:auto}.cfg-stage{order:-1;position:sticky;top:var(--hh,84px);transition:top .5s cubic-bezier(.2,.7,.2,1);z-index:3;margin:0 -16px;padding:0 16px 10px;background:var(--coal)}.cfg-ctrl{padding-top:14px}.cfg-step{padding:16px 0}.cfg-step h3{font-size:19px;margin-bottom:10px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}.cfg-fotos div{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cfg-btns,.cfg-res .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.cfg-view .shine{animation:none;opacity:0}.cfg-view svg,.cfg-view .sash{transition:none}}
 
 /* diferenciais */
@@ -334,7 +335,7 @@ footer address{font-style:normal}
  <div class="wrap">
   <a class="logo" href="#inicio" aria-label="Esquadrias Mineirense, início"><img src="logo.svg" alt="Esquadrias Mineirense" width="106" height="64"></a>
   <nav aria-label="Seções">
-   <a href="#servicos">Serviços</a><a href="#simulador">Simulador</a><a href="#obras">Obras</a><a href="#como-funciona">Como funciona</a><a href="#area">Onde estamos</a><a href="#duvidas">Dúvidas</a>
+   <a href="#servicos">Serviços</a><a href="/simulador/">Simulador</a><a href="#obras">Obras</a><a href="#como-funciona">Como funciona</a><a href="#area">Onde estamos</a><a href="#duvidas">Dúvidas</a>
   </nav>
   <a class="btn btn-gold" href="https://wa.me/5564999299800?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">Orçamento</a>
  </div>
@@ -384,7 +385,7 @@ footer address{font-style:normal}
  <div class="wrap">
   <div class="head">
    <div><div class="kicker rv">Simulador</div><h2 class="rv">Monte a sua esquadria</h2></div>
-   <p class="lead rv">Escolha a peça, a cor do alumínio e o vidro. O desenho muda na hora e mostramos obras parecidas que já entregamos. Depois é só mandar para a gente pelo WhatsApp.</p>
+   <p class="lead rv">Escolha a peça, a cor do alumínio e o vidro. O desenho muda na hora e mostramos obras parecidas que já entregamos. Quer escolher medidas, mais cores e acessórios? Abra a simulação completa.</p>
   </div>
   <div class="cfg">
    <div class="cfg-ctrl">
@@ -396,7 +397,7 @@ footer address{font-style:normal}
     <div class="cfg-view" id="cfgView" role="img" aria-live="polite"></div>
    </div>
    <div class="cfg-out">
-    <div class="cfg-res"><div><b id="cfgNome"></b><span id="cfgDesc"></span></div><a class="btn btn-gold" id="cfgWa" href="#" target="_blank" rel="noopener">Pedir orçamento assim</a></div>
+    <div class="cfg-res"><div><b id="cfgNome"></b><span id="cfgDesc"></span></div><div class="cfg-btns"><a class="btn btn-line" id="cfgFull" href="/simulador/">Simulação completa com medidas</a><a class="btn btn-gold" id="cfgWa" href="#" target="_blank" rel="noopener">Pedir orçamento assim</a></div></div>
     <div class="cfg-fotos"><p id="cfgFT"></p><div id="cfgF"></div></div>
    </div>
   </div>
@@ -732,7 +733,7 @@ const atualiza=()=>{if(precisaVidro[st.p]&&st.v==='sem')st.v=st.p==='box'?'incol
  [[elP,'p'],[elA,'a'],[elV,'v']].forEach(([el,k])=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[k])));
  elV.querySelector('[data-k="sem"]').disabled=!!precisaVidro[st.p];
  document.getElementById('cfgNome').textContent=frase();document.getElementById('cfgDesc').textContent=P.find(x=>x[0]===st.p)[2];
- document.getElementById('cfgWa').href=WA.replace(/text=.*/,'text='+encodeURIComponent(`Olá! Vim pelo site e montei no simulador: ${frase()}. Gostaria de um orçamento.`));
+ document.getElementById('cfgFull').href='/simulador/?peca='+st.p;document.getElementById('cfgWa').href=WA.replace(/text=.*/,'text='+encodeURIComponent(`Olá! Vim pelo site e montei no simulador: ${frase()}. Gostaria de um orçamento.`));
  desenha();fotos();};
 atualiza();
 const hd=document.querySelector('header');const hh=()=>document.getElementById('simulador').style.setProperty('--hh',(hd&&!hd.classList.contains('hide')?hd.offsetHeight:0)+'px');hh();addEventListener('resize',hh);if(hd)new MutationObserver(hh).observe(hd,{attributes:true,attributeFilter:['class']});
