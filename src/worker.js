@@ -8,6 +8,8 @@ const HASH_CHAVE = "83632067a6c035906de33044aae8d5907560aef699df3151b336eae6f410
 const TIPOS = new Set(["visita", "pessoa", "whatsapp", "portfolio", "instagram", "mapa", "avaliacao"]);
 const ROBO = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|curl|wget|python|monitor/i;
 
+const POR_MINUTO = 40, POR_DIA = 400, LINHAS_DIA = 1000;
+
 const corta = (s, n = 60) => String(s || "").replace(/[\u0000-\u001f]/g, "").slice(0, n);
 const dia = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // horário de Brasília
 
@@ -34,6 +36,21 @@ export class Contador extends DurableObject {
       dia TEXT, tipo TEXT, pagina TEXT, detalhe TEXT, origem TEXT, n INTEGER,
       PRIMARY KEY(dia, tipo, pagina, detalhe, origem))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS x(dia TEXT, dim TEXT, valor TEXT, n INTEGER, PRIMARY KEY(dia, dim, valor))`);
+  }
+  // Freio contra visitas falsas: limite por endereço de internet (só na memória, nunca gravado)
+  // e por dia no total de linhas diferentes.
+  registra(ip, evs, pares) {
+    const agora = Date.now(), d = evs[0].dia;
+    if (this.freioDia !== d) { this.freioDia = d; this.freio = new Map(); }
+    const f = this.freio.get(ip) || { dia: 0, min: 0, ate: 0 };
+    if (agora > f.ate) { f.min = 0; f.ate = agora + 60e3; }
+    f.dia++; f.min++;
+    if (this.freio.size < 20000 || this.freio.has(ip)) this.freio.set(ip, f);
+    if (f.min > POR_MINUTO || f.dia > POR_DIA) return false;
+    if (this.sql.exec(`SELECT COUNT(*) n FROM c WHERE dia=?`, d).one().n >= LINHAS_DIA) return false;
+    for (const e of evs) this.soma(e);
+    this.extra(d, pares);
+    return true;
   }
   extra(d, pares) {
     for (const [dim, valor] of pares) if (valor)
@@ -69,24 +86,25 @@ export default {
 
     // Evento vindo da página (visita ou clique)
     if (url.pathname === "/api/ev" && req.method === "POST") {
-      if (!robo) {
+      // Só aceita aviso que veio de uma página do próprio site
+      if (!robo && req.headers.get("origin") === url.origin && Number(req.headers.get("content-length") || 0) <= 4000) {
         try {
           const d = JSON.parse(await req.text());
           if (TIPOS.has(d.t) && d.t !== "portfolio") {
             const ev = { dia: dia(), tipo: d.t, pagina: corta(d.p || "/", 40), detalhe: corta(d.b, 40),
                          origem: origem(d.r, d.u, url.hostname) };
-            ctx.waitUntil(contador(env).soma(ev));
+            const evs = [ev], pares = [];
             if (d.t === "visita") {
               const hora = String(new Date(Date.now() - 3 * 3600e3).getUTCHours()).padStart(2, "0");
-              const pares = [["hora", hora]];
+              pares.push(["hora", hora]);
               if (d.n) {
-                ctx.waitUntil(contador(env).soma({ ...ev, tipo: "pessoa", detalhe: "" }));
+                evs.push({ ...ev, tipo: "pessoa", detalhe: "" });
                 const cf = req.cf || {};
                 const ap = /ipad|tablet/i.test(ua) ? "tablet" : /mobi|android|iphone/i.test(ua) ? "celular" : "computador";
                 pares.push(["aparelho", ap], ["cidade", corta([cf.city, cf.regionCode].filter(Boolean).join(" - ") || "desconhecida", 40)]);
               }
-              ctx.waitUntil(contador(env).extra(ev.dia, pares));
             }
+            ctx.waitUntil(contador(env).registra(req.headers.get("cf-connecting-ip") || "", evs, pares));
           }
         } catch {}
       }

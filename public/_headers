@@ -1,3 +1,6 @@
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
 /painel/*
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
