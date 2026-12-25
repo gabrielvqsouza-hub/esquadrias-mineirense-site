@@ -47,13 +47,14 @@ header nav a:hover{color:var(--gold2)}
 .view>svg{position:absolute;inset:0;width:100%;height:100%}
 .view canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
 .view canvas.gl:active{cursor:grabbing}
+.dica .sm{display:none}@media(max-width:900px){.dica .lg{display:none}.dica .sm{display:inline}}
 .lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .lbls span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:600;color:#16120c;background:#e3cc95;padding:3px 8px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .lbls .pin{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:34px;padding:0 12px 0 5px;border:0;border-radius:17px;background:rgba(13,12,11,.78);backdrop-filter:blur(6px);color:#f3ead9;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .lbls .pin b{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#16120c;display:grid;place-items:center;font-size:17px;animation:pul 2.2s infinite}
 .lbls .pin:hover{background:#16120c;color:var(--gold2)}
 .lbls .pin.on{background:var(--gold);color:#16120c}.lbls .pin.on b{background:#16120c;color:var(--gold)}
-.lbls.arrasta .pin{opacity:.25}.lbls .pin{transition:opacity .25s,background .2s}
+.lbls.arrasta .pin{opacity:.25}.lbls.intro .pin{opacity:0;pointer-events:none}.lbls .pin{transition:opacity .45s,background .2s}
 @keyframes pul{0%{box-shadow:0 0 0 0 rgba(201,169,110,.7)}70%{box-shadow:0 0 0 10px rgba(201,169,110,0)}100%{box-shadow:0 0 0 0 rgba(201,169,110,0)}}
 .veu{position:absolute;inset:0;background:#100f0d;opacity:0;pointer-events:none;transition:opacity .22s;z-index:1}
 .veu.on{opacity:1}
@@ -83,6 +84,16 @@ header nav a:hover{color:var(--gold2)}
 .tools button{pointer-events:auto;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.66);backdrop-filter:blur(6px);color:#eee5d6;font-size:13px;border-radius:19px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
 .tools button[hidden]{display:none}
+.icones{position:absolute;right:12px;top:60px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.icones button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.62);backdrop-filter:blur(6px);color:#eee5d6;display:grid;place-items:center;cursor:pointer;padding:0;position:relative}
+.icones button[hidden]{display:none}.icones button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
+.icones button:hover{background:rgba(30,27,24,.85)}
+.icones span,.icones .lg,.icones .txt{display:none}
+.icones button::after{content:attr(title);position:absolute;right:48px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(13,12,11,.85);color:#eee5d6;font-size:12px;padding:5px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}
+@media(hover:hover){.icones button:hover::after{opacity:1}}
+body.padon .rapida{display:none}
+@media(max-width:900px){.icones{top:auto;bottom:8px;left:8px;right:auto;flex-direction:row;gap:2px;padding:3px;border-radius:22px;background:rgba(13,12,11,.45);backdrop-filter:blur(6px)}.icones button{width:34px;height:34px;border-color:transparent;background:transparent}.rapida,.dica,.pad{bottom:54px!important}.icones button[aria-pressed="true"]{background:rgba(201,162,92,.16)}}
+
 .tools .play{margin-left:auto;background:var(--gold);color:#16120c;border-color:var(--gold);font-weight:600}
 .tools .play[aria-pressed="true"]{background:var(--gold2);color:#16120c}
 .cap{padding:14px 20px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;background:rgba(13,12,11,.6)}
@@ -183,18 +194,20 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
  <section class="stage" aria-label="Desenho da peça">
   <div class="view" id="view">
    <div class="tools">
-    <button type="button" id="tPessoa" aria-pressed="true" title="Mostrar uma pessoa de 1,70 m para comparar o tamanho">Pessoa<span class="lg"> 1,70 m</span></button>
-    <button type="button" id="tCotas" aria-pressed="true">Medidas</button>
     <button type="button" id="tCasa" aria-pressed="false" hidden>Ver a casa toda</button>
+    <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
+   </div>
+   <div class="icones">
     <button type="button" id="tNoite" aria-pressed="false" hidden title="Mudar o horário do dia"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tNoiteT" class="lg">Tarde</span></button>
     <button type="button" id="tFoto" hidden title="Salvar uma foto da simulação"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lg">Foto</span></button>
-    <button type="button" id="tCam" hidden aria-pressed="false" title="Mostrar as setas da câmera" aria-label="Setas da câmera"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
+    <button type="button" id="tPessoa" aria-pressed="true" title="Pessoa de 1,70 m para comparar o tamanho" aria-label="Pessoa de 1,70 m"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 8v7M8 10.5l4-2 4 2M9.5 22l2.5-7 2.5 7"/></svg><span class="txt">Pessoa</span></button>
+    <button type="button" id="tCotas" aria-pressed="true" title="Mostrar as medidas" aria-label="Medidas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="txt">Medidas</span></button>
     <button type="button" id="tCentro" hidden title="Voltar a câmera para a frente" aria-label="Centralizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg><span class="lg">Centralizar</span></button>
-    <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
+    <button type="button" id="tCam" hidden aria-pressed="false" title="Mostrar as setas da câmera" aria-label="Setas da câmera"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
    </div>
    <div class="carrega" id="carrega"><img src="/logo.svg" alt="" width="150" height="70"><p>Montando a sua casa em 3D…</p><i></i></div>
    <div class="rapida" id="rapida" hidden></div>
-   <p class="dica" id="dica" hidden>Arraste para girar · Dois dedos para mover · Setas para ajustar</p>
+   <p class="dica" id="dica" hidden><span class="lg">Arraste para girar · Dois dedos para mover · Roda do mouse aproxima</span><span class="sm">Arraste para girar · Pinça para aproximar</span></p>
    <div class="pad" id="pad" hidden aria-label="Controle da câmera">
     <button type="button" data-a="cima" title="Olhar mais de cima" aria-label="Olhar mais de cima"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></button>
     <button type="button" data-a="sobe" title="Subir a câmera" aria-label="Subir a câmera"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5M7 19l5-5 5 5" opacity=".5"/><path d="M7 9l5-5 5 5"/></svg></button>
@@ -537,7 +550,7 @@ const desenha=()=>{guarda();if(!g3)return desenha2D();rapida();
  botoes();atualizaCap()};
 $('tCasa').onclick=()=>{guarda();modoCasa=!modoCasa;st.aberto=false;desenha()};
 $('tCentro').onclick=()=>g3&&g3.centralizar();
-$('tCam').onclick=()=>{const p=$('pad');p.hidden=!p.hidden;$('tCam').setAttribute('aria-pressed',!p.hidden)};
+$('tCam').onclick=()=>{const p=$('pad');p.hidden=!p.hidden;$('tCam').setAttribute('aria-pressed',!p.hidden);document.body.classList.toggle('padon',!p.hidden)};
 {const pad=$('pad');let ativo=null;const para=()=>{if(ativo){ativo.classList.remove('on');ativo=null}g3&&g3.mover(null)};
  pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!g3)return;e.preventDefault();ativo=b;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}g3.mover(b.dataset.a)});
  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,para));pad.addEventListener('contextmenu',e=>e.preventDefault());}
@@ -548,7 +561,7 @@ $('tFoto').onclick=async()=>{if(!g3)return;const c=g3.foto(logoImg);const nome='
  const f=new File([blob],nome,{type:'image/jpeg'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Minha simulação'});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Foto salva')};
-window.ativa3D=api=>{g3=api;setTimeout(()=>$('carrega').classList.add('fora'),350);const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;$('tNoite').hidden=false;$('tFoto').hidden=false;const mob=matchMedia('(max-width:900px)').matches;$('pad').hidden=mob;$('tCam').hidden=!mob;desenha();
+window.ativa3D=api=>{g3=api;setTimeout(()=>$('carrega').classList.add('fora'),350);const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;$('tNoite').hidden=false;$('tFoto').hidden=false;$('pad').hidden=true;$('tCam').hidden=false;desenha();
  const dica=$('dica');dica.hidden=false;setTimeout(()=>dica.classList.add('fora'),4200);view.addEventListener('pointerdown',()=>dica.classList.add('fora'),{once:true})};
 
 /* ---------- resumo e lista ---------- */

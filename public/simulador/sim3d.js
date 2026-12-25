@@ -6,14 +6,14 @@ import { Sky } from './vendor/jsm/objects/Sky.js';
 import { RoundedBoxGeometry } from './vendor/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from './vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
-import { GTAOPass } from './vendor/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
 
 const T = 15; // espessura da parede
 
 /* ---------- texturas feitas no navegador ---------- */
-const tela = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+let ANISO = 8;
+const tela = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; return t; };
 const ruido = (g, w, h, a) => { const d = g.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - .5) * a; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0); };
 const madeira = (base, claro, escuro) => tela(256, 1024, (g, w, h) => {
   g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -29,7 +29,7 @@ const relevo = (w, h, fn, forca = 2) => {
     const dx = (H(x - 1, y) - H(x + 1, y)) * forca, dy = (H(x, y - 1) - H(x, y + 1)) * forca, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
     o[i] = (dx / l * .5 + .5) * 255; o[i + 1] = (-dy / l * .5 + .5) * 255; o[i + 2] = (1 / l * .5 + .5) * 255; o[i + 3] = 255;
   }
-  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; return t;
 };
 const manchas = (g, w, h, n, rMax, a, cor = '0,0,0') => { for (let i = 0; i < n; i++) { const r = 1 + Math.random() * rMax, x = Math.random() * w, y = Math.random() * h, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${cor},${a * Math.random()})`); gr.addColorStop(1, `rgba(${cor},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } };
 const rejunte = (g, w, h, nx, ny, lw, fundo = '#fff', linha = '#000') => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.fillStyle = linha; for (let i = 0; i <= nx; i++) g.fillRect(i * w / nx - lw / 2, 0, lw, h); for (let i = 0; i <= ny; i++) g.fillRect(0, i * h / ny - lw / 2, w, lw); };
@@ -94,6 +94,7 @@ export function criar3D(view) {
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); }
   catch (e) { return null; }
   if (!renderer.getContext()) return null;
+  ANISO = renderer.capabilities.getMaxAnisotropy() || 8;
   const toque = matchMedia('(pointer:coarse)').matches, fraco = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory && navigator.deviceMemory < 4);
   alta = !fraco;
   const pr = Math.min(window.devicePixelRatio || 1, fraco ? 1.5 : toque ? 1.6 : 1.75);
@@ -129,7 +130,7 @@ export function criar3D(view) {
   const envCeu = (() => { const sc = new THREE.Scene(); sc.add(novoCeu(60)); const chao = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: 0x8e9283 })); chao.rotation.x = -Math.PI / 2; chao.position.y = -4; sc.add(chao); return pmrem.fromScene(sc, .02, .1, 200).texture; })();
   const fundoNoite = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#04070f'); gr.addColorStop(.55, '#0d1730'); gr.addColorStop(1, '#2a2b3a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 5, 80000);
+  const camera = new THREE.PerspectiveCamera(30, 1, 10, 32000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = true; controls.screenSpacePanning = true; controls.panSpeed = .6;
   controls.minPolarAngle = .2; controls.maxPolarAngle = 1.56;
@@ -148,13 +149,10 @@ export function criar3D(view) {
   let composer = null, gtao = null, bloom = null;
   if (alta) {
     try {
-      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: toque ? 2 : 4 });
+      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
       composer = new EffectComposer(renderer, rt);
       composer.addPass(new RenderPass(scene, camera));
-      gtao = new GTAOPass(scene, camera, 1, 1);
-      gtao.updateGtaoMaterial({ radius: 45, distanceExponent: 1.2, thickness: 12, scale: 1.7, samples: toque ? 8 : 16 });
-      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-      composer.addPass(gtao);
+      gtao = null;
       bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .55, .5, .92); bloom.enabled = false; composer.addPass(bloom);
       composer.addPass(new OutputPass());
     } catch (e) { console.warn('pós-processamento desligado', e); composer = null; }
@@ -200,7 +198,7 @@ export function criar3D(view) {
     rb(sw, 22, 92, tecido, sx, 12, z); rb(sw, 46, 22, tecido, sx, 30, z); rb(20, 30, 92, tecido, sx - 18, 12, z); rb(20, 30, 92, tecido, sx + sw - 2, 12, z);
     for (let i = 0; i < 2; i++) rb(sw / 2 - 6, 14, 66, almof, sx + 3 + i * (sw / 2), 34, z + 22, 6);
     [[sx + 6, z + 8], [sx + sw - 10, z + 8], [sx + 6, z + 84], [sx + sw - 10, z + 84]].forEach(([x, zz]) => rb(4, 12, 4, pretoM, x, 0, zz, 1));
-    const tap = new THREE.Mesh(new THREE.PlaneGeometry(sw + 60, 160), std({ color: 0xcfc4b3, roughness: 1 })); tap.rotation.x = -Math.PI / 2; tap.position.set(cx, yb + .5, z + 150); tap.receiveShadow = true; root.add(tap);
+    const tap = new THREE.Mesh(new THREE.PlaneGeometry(sw + 60, 160), std({ color: 0xcfc4b3, roughness: 1 })); tap.rotation.x = -Math.PI / 2; tap.position.set(cx, yb + 2.5, z + 150); tap.receiveShadow = true; root.add(tap);
     rb(90, 6, 50, mad, cx - 45, 38, z + 130, 2); [[cx - 40, z + 134], [cx + 36, z + 134], [cx - 40, z + 172], [cx + 36, z + 172]].forEach(([x, zz]) => rb(3, 38, 3, pretoM, x, 0, zz, 1));
     // abajur de chão
     const lx = sx + sw + 40; rb(3, 150, 3, pretoM, lx, 0, z + 20, 1); const cup = new THREE.Mesh(new THREE.CylinderGeometry(14, 20, 26, 28, 1, true), std({ color: 0xf2e6d2, roughness: .9, side: THREE.DoubleSide, emissive: 0xffc68a, emissiveIntensity: noite ? 1.6 : .1 })); cup.position.set(lx + 1.5, yb + 160, z + 21.5); root.add(cup);
@@ -301,7 +299,7 @@ export function criar3D(view) {
     const pm = parMat();
     const muro = (x, y, w, h, z = -T, d = T) => { if (!env || w <= .1 || h <= .1) return; const m = caixa(w, h, d, pm([w, h]), x, y, z, root); return m; };
     let altP = 1e4;
-    const paredeComVao = (X0, X1, alt, ox, oy, ow, oh) => { altP = alt; muro(X0, 0, ox - X0, alt); muro(ox + ow, 0, X1 - ox - ow, alt); muro(ox, oy + oh, ow, alt - oy - oh); muro(ox, 0, ow, oy); };
+    const paredeComVao = (X0, X1, alt, ox, oy, ow, oh) => { altP = alt; ox -= .4; ow += .8; oh += .4; if (oy > 0) { oy -= .4; oh += .4; } muro(X0, 0, ox - X0, alt); muro(ox + ow, 0, X1 - ox - ow, alt); muro(ox, oy + oh, ow, alt - oy - oh); muro(ox, 0, ow, oy); };
     const ambiente = (ox, oy, ow, oh, tipo) => {
       if (!env) return;
       const prof = tipo === 'garagem' ? 600 : 420, w = ow + 300, h = Math.min(Math.max(oh + oy + 60, 300), altP - 2);
@@ -309,13 +307,13 @@ export function criar3D(view) {
       const sala = new THREE.Mesh(new THREE.BoxGeometry(w, h, prof), sup(TEX.reboco, TEX.nReboco, w, h, 120, { color: cor, roughness: .92, side: THREE.BackSide }, .4));
       sala.position.set(ox + ow / 2, h / 2 - .5, -T - prof / 2 - .5); sala.receiveShadow = true; root.add(sala);
       const piso = new THREE.Mesh(new THREE.PlaneGeometry(w, prof), tipo === 'garagem' ? sup(TEX.concreto, TEX.nConcreto, w, prof, 160, { roughness: .8, color: 0xbab4aa }) : sup(TEX.piso, TEX.nPiso, w, prof, 110, { roughness: .32, color: 0xd9cfc0 }));
-      piso.rotation.x = -Math.PI / 2; piso.position.set(ox + ow / 2, .2, -T - prof / 2); piso.receiveShadow = true; root.add(piso);
+      piso.rotation.x = -Math.PI / 2; piso.position.set(ox + ow / 2, 1.2, -T - prof / 2); piso.receiveShadow = true; root.add(piso);
       luzQuente(root, ox + ow / 2, Math.min(h - 30, 260), -T - prof * .45, tipo === 'garagem' ? 3e4 : 6e4);
       if (tipo !== 'garagem') moveis(root, ox + ow / 2, -T - prof + 2, Math.min(w - 40, 320), 0);
       if (tipo === 'predio') { const lajeM = std({ color: 0xd8d2c8, roughness: .9 }), painel = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0dc, emissiveIntensity: noite ? 3 : 1.2 });
         for (let y = 300; y <= h; y += 300) { if (y < h - 10) caixa(w, 14, prof, lajeM, ox - 150, y - 7, -T - prof, root, false); for (let px = ox - 100; px < ox + ow + 120; px += 160) for (let pz = 80; pz < prof - 40; pz += 140) { const pn = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), painel); pn.position.set(px + 30, Math.min(y, h) - 8.5, -T - pz); root.add(pn); } luzQuente(root, ox + ow / 2, Math.min(y, h) - 40, -T - prof * .4, 6e4); if (y > 300) moveis(root, ox + ow / 2, -T - prof + 2, Math.min(w - 40, 320), y - 300 + 7); } }
     };
-    const chao = (x0, x1, z0, z1, mat) => { if (!env) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.receiveShadow = true; root.add(m); };
+    const chao = (x0, x1, z0, z1, mat) => { if (!env) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, .8, (z0 + z1) / 2); m.receiveShadow = true; root.add(m); };
     const calcada = (x0, x1) => { if (!env) return; chao(x0, x1, -T, 170, sup(TEX.concreto, TEX.nConcreto, x1 - x0, 185, 110, { roughness: .85, color: 0xe2ddd5 })); const L = x1 - x0 + 6000, cx = (x0 + x1) / 2; const pl = (w, d, z, mat, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(cx, y, z + d / 2); m.receiveShadow = true; root.add(m); }; pl(L, 730, 170, sup(null, TEX.nConcreto, L, 730, 60, { color: 0x3a3a3c, roughness: .92 }, 1.2), -1); pl(L, 160, 900, sup(TEX.concreto, TEX.nConcreto, L, 160, 110, { roughness: .85, color: 0xd8d2c8 }), -.4); pl(L, 6000, 1060, sup(TEX.grama, TEX.nGrama, L, 6000, 140, { roughness: 1 }, 1), -.6); vizinhos(root, cx, Math.max(1600, 2.7 * Math.max(st.w, st.h + (P[st.p].peitoril || 0)) + 700)); caixa(x1 - x0, 6, 8, sup(TEX.concreto, TEX.nConcreto, x1 - x0, 8, 100, { color: 0xcfc9bf, roughness: .9 }), x0, -2, 168, root); };
     const W = st.w, H = st.h, d = P[st.p]; let peit = d.peitoril;
     if (st.p === 'janela' && ['maxim', 'basc'].includes(st.m)) peit = 160;
@@ -348,7 +346,7 @@ export function criar3D(view) {
     /* ===== janela ===== */
     if (st.p === 'janela') {
       paredeComVao(X0, X1, Math.max(280, peit + H + 60), 0, peit, W, H); ambiente(0, peit, W, H, 'interior'); calcada(X0, X1);
-      caixa(W + 16, 3, 22, std({ color: 0xe8e2d6, roughness: .4 }), -8, peit - 3, -T - 1);
+      caixa(W + 16, 3, 22, std({ color: 0xe8e2d6, roughness: .4 }), -8, peit - 2.4, -T - 1);
       const fr = 5, dp = 10, y0 = peit;
       caixa(fr, H, dp, metal, 0, y0, -dp); caixa(fr, H, dp, metal, W - fr, y0, -dp); caixa(W, fr, dp, metal, 0, y0, -dp); caixa(W, fr, dp, metal, 0, y0 + H - fr, -dp);
       const ix = fr, iy = y0 + fr, iw = W - 2 * fr, ih = H - 2 * fr;
@@ -561,11 +559,12 @@ export function criar3D(view) {
     const az = az0 ?? (p === 'box' ? .32 : .42), po = po0 ?? (p === 'guarda' ? 1.28 : 1.42);
     const alvo = new THREE.Vector3(c.x + dist * Math.sin(po) * Math.sin(az), c.y + dist * Math.cos(po), c.z + dist * Math.sin(po) * Math.cos(az));
     controls.minDistance = dist * .25; controls.maxDistance = dist * 1.9;
+    camera.near = THREE.MathUtils.clamp(dist * .02, 8, 40); camera.far = 32000; camera.updateProjectionMatrix();
     limAlvo = new THREE.Box3(new THREE.Vector3(c.x - s.x * .7 - 100, 15, c.z - s.z * .7 - 150), new THREE.Vector3(c.x + s.x * .7 + 100, c.y + s.y * .6 + 80, c.z + s.z * .7 + 150));
     if (voar) {
       const prim = !jaVoou; jaVoou = true;
       const de = prim ? c.clone().add(new THREE.Vector3(-dist * 1.25, dist * .55, dist * .9)) : c.clone().add(alvo.clone().sub(c).multiplyScalar(1.55)); if (!prim) de.x -= dist * .35;
-      voo = { de, ate: alvo, alvo: c.clone(), t: 0, vel: prim ? .0075 : .028 }; camera.position.copy(de); controls.target.copy(c);
+      voo = { de, ate: alvo, alvo: c.clone(), t: 0, vel: prim ? .0075 : .028, prim }; camera.position.copy(de); controls.target.copy(c);
     } else { voo = null; controls.target.copy(c); camera.position.copy(alvo); }
     controls.update();
   }
@@ -594,19 +593,20 @@ export function criar3D(view) {
     const pm = parMatCasa(extras.parede);
     const casaG = new THREE.Group(); root.add(casaG);
     // paredes da frente
-    paredeVaos(casaG, 0, Wt, 0, F, -T, T, [[xG, 0, g.w, g.h], [xD, 0, d.w, d.h], [xJ, peitJ, j.w, j.h]], pm);
+    const fol = ([x, y, w, h]) => [x - .4, y ? y - .4 : 0, w + .8, h + (y ? .8 : .4)];
+    paredeVaos(casaG, 0, Wt, 0, F, -T, T, [[xG, 0, g.w, g.h], [xD, 0, d.w, d.h], [xJ, peitJ, j.w, j.h]].map(fol), pm);
     const xB = Wt - 150, banh = [xB, F + LJ + 150, 70, 60];
-    paredeVaos(casaG, 0, Wt, F + LJ, F + LJ + F2, -T, T, [[xF, F + LJ, faW, faH], banh], pm);
+    paredeVaos(casaG, 0, Wt, F + LJ, F + LJ + F2, -T, T, [[xF, F + LJ, faW, faH], banh].map(fol), pm);
     const lado = (x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(T, F + LJ + F2, prof), pm(prof, F + F2)); m.position.set(x, (F + LJ + F2) / 2, -T - prof / 2); m.castShadow = m.receiveShadow = true; casaG.add(m); };
     lado(-T / 2); lado(Wt + T / 2);
     // lajes, sacada e platibanda
     const conc = std({ color: 0xeeeae3, roughness: .85, normalMap: TEX.nReboco, normalScale: new THREE.Vector2(.3, .3) });
     const bloco = (w, h, dd, x, y, z, mat = conc, pai = casaG) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat); m.position.set(x + w / 2, y + h / 2, z + dd / 2); m.castShadow = m.receiveShadow = true; pai.add(m); return m; };
-    bloco(Wt + 30, LJ, prof + sacada, -15, F, -prof - T);
+    bloco(Wt + 32, LJ, prof + sacada, -16, F, -prof - T);
     bloco(Wt + 40, 22, prof + 40, -20, F + LJ + F2, -prof - T - 20);
     const cimento = sup(TEX.concreto, TEX.nConcreto, 400, 100, 160, { color: 0x8e8981, roughness: .8 }, .6);
-    bloco(Wt + 40, 90, 28, -20, F + LJ + F2 + 12, 2, cimento);
-    bloco(Wt + 30, 34, 26, -15, F - 19, 0, cimento);
+    bloco(Wt + 44, 90, 28, -22, F + LJ + F2 + 12, 2, cimento);
+    bloco(Wt + 34, 33, 26, -17, F - 19, .5, cimento);
     // revestimento de pedra (filete) entre portão e porta, e ripado de madeira no andar de cima
     { const pw = xD - (xG + g.w) - 24, px = xG + g.w + 12; if (pw > 20) bloco(pw, F - 20, 3, px, 0, 0, sup(TEX.pedra, TEX.nPedra, pw, F - 20, 110, { roughness: .9 }, 1.2)); }
     { const x0 = xF + faW + 30, x1 = xB - 30; if (x1 - x0 > 60) { const n = Math.floor((x1 - x0) / 9), madM = phys({ map: TEX.freijo, normalMap: TEX.nMadeira, roughness: .55, clearcoat: .3 }); bloco(x1 - x0, F2 - 10, 2, x0, F + LJ + 5, 0, std({ color: 0x1b1917, roughness: .9 })); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new RoundedBoxGeometry(6, F2 - 10, 4, 2, .8), madM); m.position.set(x0 + 4.5 + i * 9, F + LJ + 5 + (F2 - 10) / 2, 4); m.castShadow = m.receiveShadow = true; casaG.add(m); } } }
@@ -617,20 +617,20 @@ export function criar3D(view) {
     // interior iluminado
     const intM = sup(TEX.reboco, TEX.nReboco, Wt, F, 120, { color: 0x9b8468, roughness: .92, side: THREE.BackSide }, .4);
     const PI = 540; const inter = (y, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(Wt - 2, h, PI), intM); m.position.set(Wt / 2, y + h / 2, -T - PI / 2 - 2); m.receiveShadow = true; root.add(m);
-      const pis = new THREE.Mesh(new THREE.PlaneGeometry(Wt - 4, PI - 4), sup(TEX.piso, TEX.nPiso, Wt, prof, 110, { roughness: .3, color: 0xd9cfc0 })); pis.rotation.x = -Math.PI / 2; pis.position.set(Wt / 2, y + .6, -T - PI / 2 - 2); pis.receiveShadow = true; root.add(pis);
+      const pis = new THREE.Mesh(new THREE.PlaneGeometry(Wt - 4, PI - 4), sup(TEX.piso, TEX.nPiso, Wt, prof, 110, { roughness: .3, color: 0xd9cfc0 })); pis.rotation.x = -Math.PI / 2; pis.position.set(Wt / 2, y + 1.2, -T - PI / 2 - 2); pis.receiveShadow = true; root.add(pis);
       luzQuente(root, Wt * .3, y + h - 45, -T - 300, 2.2e5); luzQuente(root, Wt * .72, y + h - 45, -T - 300, 2.2e5); const pnM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0dc, emissiveIntensity: noite ? 3 : 1.4 }); for (let px = 80; px < Wt - 60; px += 170) for (let pz = 90; pz < PI - 40; pz += 160) { const pn = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), pnM); pn.position.set(px, y + h - 1.5, -T - pz); root.add(pn); } };
     inter(0, F - 1); inter(F + LJ + 1, F2 - 2);
     moveis(root, xF + faW / 2, -T - PI + 6, Math.min(faW, 420), F + LJ + 1.5);
     moveis(root, xJ + j.w / 2 - 40, -T - PI + 6, Math.max(260, j.w + 120), .6);
     // chão: grama, calçada, rua e entrada de carro
     const plano = (w, dd, x, z, mat, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, dd), mat); m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, y, z + dd / 2); m.receiveShadow = true; root.add(m); return m; };
-    plano(Wt + 60000, 60000, -30000, -30000, sup(TEX.grama, TEX.nGrama, Wt + 60000, 60000, 140, { roughness: 1 }, 1), -.5);
-    plano(Wt + 6000, 700, -3000, 700, sup(null, TEX.nConcreto, Wt + 6000, 700, 60, { color: 0x3a3a3c, roughness: .92 }, 1.2), -.2);
-    for (let x = -3000; x < Wt + 3000; x += 600) plano(300, 12, x, 1046, std({ color: 0xe8e4d8, roughness: .8 }), -.1);
-    plano(Wt + 6000, 120, -3000, 580, sup(TEX.piso, TEX.nPiso, Wt + 6000, 120, 60, { roughness: .8, color: 0xd6cfc4 }, 1), 0);
+    plano(Wt + 50000, 50000, -25000, -25000, sup(TEX.grama, TEX.nGrama, Wt + 60000, 60000, 140, { roughness: 1 }, 1), -.5);
+    plano(Wt + 6000, 700, -3000, 700, sup(null, TEX.nConcreto, Wt + 6000, 700, 60, { color: 0x3a3a3c, roughness: .92 }, 1.2), 1.5);
+    for (let x = -3000; x < Wt + 3000; x += 600) plano(300, 12, x, 1046, std({ color: 0xe8e4d8, roughness: .8 }), 3);
+    plano(Wt + 6000, 120, -3000, 580, sup(TEX.piso, TEX.nPiso, Wt + 6000, 120, 60, { roughness: .8, color: 0xd6cfc4 }, 1), 3);
     bloco(Wt + 6000, 14, 14, -3000, -12, 694, sup(TEX.concreto, TEX.nConcreto, 6000, 14, 100, { color: 0xcac4ba, roughness: .9 }), root);
-    plano(g.w + 40, 580, xG - 20, 0, sup(TEX.concreto, TEX.nConcreto, g.w + 40, 580, 130, { roughness: .85, color: 0xd5d0c8 }), .1);
-    plano(110, 580, xD + d.w / 2 - 55, 0, sup(TEX.piso, TEX.nPiso, 110, 580, 55, { roughness: .6, color: 0xe9e2d6 }, 1), .1);
+    plano(g.w + 40, 578, xG - 20, 0, sup(TEX.concreto, TEX.nConcreto, g.w + 40, 580, 130, { roughness: .85, color: 0xd5d0c8 }), 2.5);
+    plano(110, 578, xD + d.w / 2 - 55, 0, sup(TEX.piso, TEX.nPiso, 110, 580, 55, { roughness: .6, color: 0xe9e2d6 }, 1), 2.5);
     if (g.w >= 240) carro(root, xG + g.w / 2, 330, Math.PI);
     vizinhos(root, Wt / 2, Math.max(1700, 2.7 * Math.max(Wt, F + F2) + 500));
     // muro da frente com vidro entre pilares, do lado do jardim
@@ -697,7 +697,7 @@ export function criar3D(view) {
     if (gravando && dtFixo === undefined) return;
     if (!gravando) requestAnimationFrame(() => loop());
     const agora = performance.now(), dt = dtFixo ?? Math.min(.1, (agora - (loop.t || agora)) / 1000); loop.t = agora;
-    if (voo) { voo.t = Math.min(1, voo.t + (voo.vel || .028) * 60 * dt); const e = voo.t < .5 ? 4 * voo.t ** 3 : 1 - Math.pow(-2 * voo.t + 2, 3) / 2; camera.position.lerpVectors(voo.de, voo.ate, e); if (voo.alvoDe) controls.target.lerpVectors(voo.alvoDe, voo.alvoAte, e); if (voo.t >= 1) voo = null; sujo = true; }
+    if (voo) { voo.t = Math.min(1, voo.t + (voo.vel || .028) * 60 * dt); labels.classList.toggle('intro', !!voo.prim && voo.t < .8); const e = voo.t < .5 ? 4 * voo.t ** 3 : 1 - Math.pow(-2 * voo.t + 2, 3) / 2; camera.position.lerpVectors(voo.de, voo.ate, e); if (voo.alvoDe) controls.target.lerpVectors(voo.alvoDe, voo.alvoAte, e); if (voo.t >= 1) voo = null; sujo = true; }
     if (acao) { const off = camera.position.clone().sub(controls.target), d = off.length();
       if (acao === 'esq' || acao === 'dir') off.applyAxisAngle(new THREE.Vector3(0, 1, 0), acao === 'esq' ? .014 : -.014);
       if (acao === 'perto' || acao === 'longe') off.setLength(THREE.MathUtils.clamp(d * (acao === 'perto' ? .985 : 1.015), controls.minDistance, controls.maxDistance));
@@ -709,7 +709,7 @@ export function criar3D(view) {
     if (mudou || sujo) { if (composer) composer.render(); else renderer.render(scene, camera); rotula(); sujo = false; }
   }
   controls.addEventListener('change', () => { if (!voo) prende(); sujo = true; });
-  controls.addEventListener('start', () => { voo = null; labels.classList.add('arrasta'); });
+  controls.addEventListener('start', () => { voo = null; labels.classList.remove('intro'); labels.classList.add('arrasta'); });
   controls.addEventListener('end', () => labels.classList.remove('arrasta'));
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   const acerta = ev => { if (!alvos.length) return null; const r = renderer.domElement.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(alvos, true)[0]; if (!h) return null; let o = h.object; while (o && !o.userData.peca) o = o.parent; return o; };
