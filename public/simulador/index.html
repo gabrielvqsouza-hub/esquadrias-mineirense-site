@@ -84,6 +84,9 @@ header nav a:hover{color:var(--gold2)}
 .tools button{pointer-events:auto;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.66);backdrop-filter:blur(6px);color:#eee5d6;font-size:13px;border-radius:19px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
 .tools button[hidden]{display:none}
+.tools .ar{border-color:rgba(227,204,149,.55);color:#f1dfb4;gap:7px}.tools .ar svg{flex:none}
+.arui{position:fixed;inset:0;z-index:99;pointer-events:none}.arui p{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;background:rgba(13,12,11,.72);color:#f3ead9;font-size:14px;padding:9px 16px;border-radius:18px;white-space:nowrap}.arui button{pointer-events:auto;position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:46px;padding:0 26px;border-radius:23px;border:0;background:#f3ead9;color:#16120c;font-weight:600;font-size:15px}
+.armsg{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(10,9,8,.55);backdrop-filter:blur(3px)}.armsg[hidden]{display:none}.armsg>div{max-width:340px;margin:16px;background:#17140f;border:1px solid rgba(227,204,149,.3);border-radius:16px;padding:20px 22px;color:#eee5d6}.armsg b{font-family:var(--serif,inherit);font-size:20px;font-weight:500}.armsg p{font-size:14px;line-height:1.55;color:#cfc5b4;margin:8px 0 16px}.armsg button{min-height:40px;padding:0 20px;border-radius:20px;border:0;background:var(--gold);color:#16120c;font-weight:600;cursor:pointer}
 .icones{position:absolute;right:12px;top:60px;z-index:2;display:flex;flex-direction:column;gap:8px}
 .icones button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.62);backdrop-filter:blur(6px);color:#eee5d6;display:grid;place-items:center;cursor:pointer;padding:0;position:relative}
 .icones button[hidden]{display:none}.icones button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
@@ -92,6 +95,7 @@ header nav a:hover{color:var(--gold2)}
 .icones button::after{content:attr(title);position:absolute;right:48px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(13,12,11,.85);color:#eee5d6;font-size:12px;padding:5px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}
 @media(hover:hover){.icones button:hover::after{opacity:1}}
 body.padon .rapida{display:none}
+body.andando .icones,body.andando .pad,body.andando #tAbrir,body.andando #tCasa,body.andando .dica{opacity:0;pointer-events:none}.icones,#tAbrir,#tCasa{transition:opacity .3s}
 @media(max-width:900px){.icones{top:auto;bottom:8px;left:8px;right:auto;flex-direction:row;gap:2px;padding:3px;border-radius:22px;background:rgba(13,12,11,.45);backdrop-filter:blur(6px)}.icones button{width:34px;height:34px;border-color:transparent;background:transparent}.rapida,.dica,.pad{bottom:54px!important}.icones button[aria-pressed="true"]{background:rgba(201,162,92,.16)}}
 
 .tools .play{margin-left:auto;background:var(--gold);color:#16120c;border-color:var(--gold);font-weight:600}
@@ -195,6 +199,8 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
   <div class="view" id="view">
    <div class="tools">
     <button type="button" id="tCasa" aria-pressed="false" hidden>Ver a casa toda</button>
+    <button type="button" class="ar" id="tAR" hidden title="Ver a peça em tamanho real na câmera do celular"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg><span class="lg">Ver </span>na minha casa</button>
+    <button type="button" class="ar" id="tAndar" hidden aria-pressed="false" title="Entrar pela porta e andar pela casa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h9v18"/><path d="M15 3l5 2v16l-5 0"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg><span id="tAndarT">Entrar na casa</span></button>
     <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
    </div>
    <div class="icones">
@@ -207,7 +213,9 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
    </div>
    <div class="carrega" id="carrega"><img src="/logo.svg" alt="" width="150" height="70"><p>Montando a sua casa em 3D…</p><i></i></div>
    <div class="rapida" id="rapida" hidden></div>
-   <p class="dica" id="dica" hidden><span class="lg">Arraste para girar · Dois dedos para mover · Roda do mouse aproxima</span><span class="sm">Arraste para girar · Pinça para aproximar</span></p>
+   <p class="dica" id="dica" hidden><span class="lg">Arraste para girar · Dois dedos para mover · Roda do mouse aproxima</span><span class="sm">Arraste para girar · Pinça aproxima</span></p>
+   <div class="arui" id="arUI" hidden><p id="arAviso">Aponte o celular para o chão</p><button type="button" id="arFecha">Fechar</button></div>
+   <div class="armsg" id="arMsg" hidden role="dialog" aria-label="Ver na minha casa"><div><b>Ver na minha casa</b><p>Abra esta página no celular (iPhone ou Android) e toque em <em>Na minha casa</em>. A peça que você montou aparece em tamanho real, no lugar onde ela vai ficar.</p><button type="button" id="arOk">Entendi</button></div></div>
    <div class="pad" id="pad" hidden aria-label="Controle da câmera">
     <button type="button" data-a="cima" title="Olhar mais de cima" aria-label="Olhar mais de cima"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></button>
     <button type="button" data-a="sobe" title="Subir a câmera" aria-label="Subir a câmera"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5M7 19l5-5 5 5" opacity=".5"/><path d="M7 9l5-5 5 5"/></svg></button>
@@ -537,7 +545,7 @@ const ehPadrao=s=>P[s.p].mod.find(m=>m[0]===s.m)[2].some(([w,h])=>w===s.w&&h===s
 function vaiPara(p){if(casa[p]){Object.assign(st,JSON.parse(JSON.stringify(casa[p])));st.aberto=false;st.custom=!ehPadrao(st)}else padrao(p)}
 const padraoDe=p=>{const sv=JSON.parse(JSON.stringify(st));padrao(p);const r=snap();Object.assign(st,sv);return r};
 const cfgCasa=()=>{const c={};['porta','janela','portao','guarda','fachada'].forEach(p=>c[p]=casa[p]&&casa[p].p===p?JSON.parse(JSON.stringify(casa[p])):(p===st.p&&!emCasa()?snap():padraoDe(p)));return c};
-const botoes=()=>{$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':(emCasa()?'Abrir tudo':'Ver abrindo');$('tCasa').setAttribute('aria-pressed',emCasa());$('tCasa').textContent=emCasa()?'Ver a peça':'Casa toda';$('tCotas').hidden=emCasa();document.body.classList.toggle('casa',emCasa());const sb=document.querySelector('[data-send1]');sb.textContent=emCasa()?'Enviar a casa no WhatsApp':'Enviar este no WhatsApp';document.querySelector('.cap [data-add]').textContent=emCasa()?'Adicionar a casa à lista':'Adicionar à lista'};
+const botoes=()=>{$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':(emCasa()?'Abrir tudo':'Ver abrindo');$('tCasa').setAttribute('aria-pressed',emCasa());$('tCasa').textContent=emCasa()?'Ver a peça':'Casa toda';$('tCotas').hidden=emCasa();$('tAR').hidden=!g3||emCasa();$('tAndar').hidden=!g3||!emCasa();document.body.classList.toggle('casa',emCasa());const sb=document.querySelector('[data-send1]');sb.textContent=emCasa()?'Enviar a casa no WhatsApp':'Enviar este no WhatsApp';document.querySelector('.cap [data-add]').textContent=emCasa()?'Adicionar a casa à lista':'Adicionar à lista'};
 const entra=p=>{modoCasa=false;st.aberto=false;vaiPara(p);montaPainel();desenha();if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})};
 const rapida=()=>{const el=$('rapida');if(!g3||emCasa()){el.hidden=true;return}const d=P[st.p];
  let h=`<b>${st.p==='guarda'?'Acabamento':'Cor'}</b>`+d.cor.map(id=>{const c=corDe(id);return `<button type="button" data-rk="cor" data-v="${id}" style="--c:${c[2]}" title="${c[1]}" aria-label="${c[1]}" aria-pressed="${st.cor===id}"></button>`}).join('');
@@ -550,6 +558,17 @@ const desenha=()=>{guarda();if(!g3)return desenha2D();rapida();
  botoes();atualizaCap()};
 $('tCasa').onclick=()=>{guarda();modoCasa=!modoCasa;st.aberto=false;desenha()};
 $('tCentro').onclick=()=>g3&&g3.centralizar();
+
+{const ehIOS=(()=>{const a=document.createElement('a');return a.relList&&a.relList.supports&&a.relList.supports('ar')})();let xrOK=false;
+if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-ar').then(v=>xrOK=v).catch(()=>{});
+let sessao=null;const aviso=t=>$('arAviso').textContent=t;
+$('tAR').onclick=async()=>{if(!g3||!g3.temAR())return;const b=$('tAR');
+ try{if(ehIOS){b.disabled=true;await g3.arIOS()}else if(xrOK){sessao=await g3.arXR($('arUI'),aviso)}else $('arMsg').hidden=false}
+ catch(e){console.error(e);$('arMsg').hidden=false}finally{b.disabled=false}};
+$('arFecha').onclick=()=>{if(sessao){sessao.end();sessao=null}$('arUI').hidden=true};
+$('arOk').onclick=()=>$('arMsg').hidden=true;$('arMsg').onclick=e=>{if(e.target===$('arMsg'))$('arMsg').hidden=true}}
+$('tAndar').onclick=()=>{if(!g3)return;const fim=()=>{$('tAndar').setAttribute('aria-pressed','false');$('tAndarT').textContent='Entrar na casa';document.body.classList.remove('andando')};
+ if(g3.emPasseio()){g3.passear(false);return}if(g3.passear(true,fim)){$('tAndar').setAttribute('aria-pressed','true');$('tAndarT').textContent='Sair';document.body.classList.add('andando')}};
 $('tCam').onclick=()=>{const p=$('pad');p.hidden=!p.hidden;$('tCam').setAttribute('aria-pressed',!p.hidden);document.body.classList.toggle('padon',!p.hidden)};
 {const pad=$('pad');let ativo=null;const para=()=>{if(ativo){ativo.classList.remove('on');ativo=null}g3&&g3.mover(null)};
  pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!g3)return;e.preventDefault();ativo=b;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}g3.mover(b.dataset.a)});
