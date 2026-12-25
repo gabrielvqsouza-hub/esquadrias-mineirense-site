@@ -52,12 +52,14 @@ header nav a:hover{color:var(--gold2)}
 .lbls .pin{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:34px;padding:0 12px 0 5px;border:0;border-radius:17px;background:rgba(13,12,11,.78);backdrop-filter:blur(6px);color:#f3ead9;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .lbls .pin b{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#16120c;display:grid;place-items:center;font-size:17px;animation:pul 2.2s infinite}
 .lbls .pin:hover{background:#16120c;color:var(--gold2)}
+.lbls .pin.on{background:var(--gold);color:#16120c}.lbls .pin.on b{background:#16120c;color:var(--gold)}
+.lbls.arrasta .pin{opacity:.25}.lbls .pin{transition:opacity .25s,background .2s}
 @keyframes pul{0%{box-shadow:0 0 0 0 rgba(201,169,110,.7)}70%{box-shadow:0 0 0 10px rgba(201,169,110,0)}100%{box-shadow:0 0 0 0 rgba(201,169,110,0)}}
 .veu{position:absolute;inset:0;background:#100f0d;opacity:0;pointer-events:none;transition:opacity .22s;z-index:1}
 .veu.on{opacity:1}
 .dica{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(13,12,11,.72);color:#eee5d6;font-size:12.5px;padding:7px 14px;border-radius:16px;white-space:nowrap;transition:opacity .6s}
 .dica.fora{opacity:0}
-@media(max-width:900px){.tools .lg{display:none}.lbls .pin{min-height:28px;font-size:11px;padding:0 9px 0 3px;gap:4px}.lbls .pin b{width:21px;height:21px;font-size:15px}.lbls span{font-size:11px;padding:2px 6px}.dica{font-size:11px;bottom:8px}}
+@media(max-width:900px){.tools .lg{display:none}.lbls .pin{min-height:24px;font-size:10.5px;padding:0 8px 0 2px;gap:4px;background:rgba(13,12,11,.62)}.lbls .pin b{width:20px;height:20px;font-size:14px}.lbls span{font-size:11px;padding:2px 6px}.dica{font-size:11px;bottom:8px}}
 .tools{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:2;pointer-events:none}
 .tools button{pointer-events:auto;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.66);backdrop-filter:blur(6px);color:#eee5d6;font-size:13px;border-radius:19px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}

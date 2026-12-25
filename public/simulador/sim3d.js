@@ -162,8 +162,9 @@ export function criar3D(view) {
 
   const labels = document.createElement('div'); labels.className = 'lbls'; view.appendChild(labels);
 
+  let jaVoou = false, alvos = [], escolher = () => {}, realcado = null;
   let root = null, movers = [], dims = [], pins = [], aberto = false, anim = 0, sujo = true, ultimoTipo = '', ultimoP = '', modo = '', focoAtual = null, voo = null;
-  const novaCena = () => { if (root) { scene.remove(root); limpa(root); } root = new THREE.Group(); scene.add(root); movers = []; dims = []; pins = []; labels.innerHTML = ''; };
+  const novaCena = () => { if (root) { scene.remove(root); limpa(root); } root = new THREE.Group(); scene.add(root); movers = []; dims = []; pins = []; alvos = []; realcado = null; renderer.domElement.style.cursor = ''; labels.innerHTML = ''; };
 
   const base = () => new Set(Object.values(TEX));
   const limpa = o => { const keep = base(); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { ['map', 'normalMap', 'roughnessMap'].forEach(k => { if (x[k] && !keep.has(x[k])) x[k].dispose(); }); x.dispose(); }); }); };
@@ -338,9 +339,26 @@ export function criar3D(view) {
     if (st.p === 'box') {
       const prof = 95, alt = Math.max(260, H + 20);
       const az = w => sup(TEX.azulejo, TEX.nAzulejo, w[0], w[1], 60, { roughness: .12, metalness: 0 }, 1);
-      caixa(W + 300, alt, T, az([W + 300, alt]), -150, 0, -T, root);
+      caixa(W + 560, alt, T, az([W + 560, alt]), -290, 0, -T, root);
       caixa(T, alt, prof + 40, az([prof + 40, alt]), -T, 0, 0, root); caixa(T, alt, prof + 40, az([prof + 40, alt]), W, 0, 0, root);
-      chao(-150, W + 150, -T, 500, sup(TEX.piso, TEX.nPiso, W + 300, 520, 60, { roughness: .25, color: 0xe6e1d8 }, 1));
+      chao(-290, W + 290, -T, 500, sup(TEX.piso, TEX.nPiso, W + 580, 520, 60, { roughness: .25, color: 0xe6e1d8 }, 1));
+      { // bancada com cuba, espelho com LED e vaso sanitário
+        const rb = (w, h, d, mat, x, y, zz, r = 2) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat); m.position.set(x + w / 2, y + h / 2, zz + d / 2); m.castShadow = m.receiveShadow = true; root.add(m); return m; };
+        const louca = phys({ color: 0xf7f6f2, roughness: .12, clearcoat: 1, clearcoatRoughness: .05 }), quartzo = phys({ color: 0xe9e6e0, roughness: .2, clearcoat: .6, normalMap: TEX.nPintura, normalScale: new THREE.Vector2(.1, .1) }), mad = std({ map: TEX.freijo, normalMap: TEX.nMadeira, normalScale: new THREE.Vector2(.4, .4), roughness: .5 });
+        const bx = -T - 150;
+        rb(120, 48, 50, mad, bx, 34, 0, 1.5); rb(124, 4, 54, quartzo, bx - 2, 82, 0, 1); rb(118, 1, 1, std({ color: 0x111111 }), bx + 1, 57.5, 50.2, .3);
+        const cuba = new THREE.Mesh(new THREE.CylinderGeometry(19, 15, 13, 40), louca); cuba.scale.z = .75; cuba.position.set(bx + 60, 92, 26); cuba.castShadow = true; root.add(cuba);
+        const ag = new THREE.Mesh(new THREE.CylinderGeometry(16, 13, 2, 40), std({ color: 0xbfc4c8, metalness: .4, roughness: .3 })); ag.scale.z = .72; ag.position.set(bx + 60, 98.6, 26); root.add(ag);
+        const tor = new THREE.Group(); tor.position.set(bx + 60, 86, 5); root.add(tor); const tc = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 26, 20), inox); tc.position.y = 13; tor.add(tc); const tb = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 14, 16), inox); tb.rotation.x = Math.PI / 2; tb.position.set(0, 25, 7); tor.add(tb);
+        const esp = new THREE.Mesh(new RoundedBoxGeometry(96, 76, 1.2, 4, .6), std({ color: 0xf2f4f6, metalness: 1, roughness: .02, envMapIntensity: 2 })); esp.position.set(bx + 60, 150, 2.2); root.add(esp);
+        const ledE = new THREE.Mesh(new RoundedBoxGeometry(100, 80, .6, 4, .3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1dc, emissiveIntensity: noite ? 3 : 1.2 })); ledE.position.set(bx + 60, 150, 1.2); root.add(ledE);
+        const vx = W + T + 150;
+        rb(36, 34, 20, louca, vx - 18, 0, 0, 6); const assento = new THREE.Mesh(new THREE.CylinderGeometry(19, 15, 38, 40), louca); assento.scale.z = 1.35; assento.position.set(vx, 19, 36); assento.castShadow = true; root.add(assento);
+        const tampa = new THREE.Mesh(new THREE.CylinderGeometry(19.5, 19.5, 2, 40), louca); tampa.scale.z = 1.35; tampa.position.set(vx, 39, 36); root.add(tampa);
+        rb(40, 36, 16, louca, vx - 20, 52, 0, 5); rb(6, 1.4, 4, inox, vx - 3, 88, 6, .6);
+        const nicho = rb(60, 30, 2, std({ color: 0x2b2a28, roughness: .8 }), W * .2, 120, .5, .5);
+        planta(root, bx + 108, 86, 38, .4);
+      }
       { const bar = tubo(1, 60, inox, W + 30, 120, -T + 6 + T, root, true); bar.position.set(W + T + 60, 120, 4); const tw = new THREE.Mesh(new RoundedBoxGeometry(46, 70, 4, 3, 1.8), std({ color: 0xf1ece3, roughness: 1 })); tw.position.set(W + T + 60, 88, 4.5); tw.castShadow = true; root.add(tw); }
       luzQuente(root, W / 2, alt - 20, 120, 2.5e4, 900);
       tubo(1.2, 30, inox, W * .62, H - 40, 4, root); tubo(7, 1.5, inox, W * .62, H - 42, 8, root); caixa(8, 12, 3, inox, W * .62 - 4, 110, 0, root);
@@ -349,7 +367,7 @@ export function criar3D(view) {
       const pux = (g, x) => { if (st.op.puxador === 'barra') { tubo(1.3, H * .38, inox, x, H * .3, 3, g); } else if (st.op.puxador === 'concha') caixa(3, 10, 1, inox, x, 100, .8, g); else tubo(1.2, 30, inox, x, 95, 3, g); };
       if (st.m === 'abrir') { const fw = W * .42; vidro(fw, H - 2 * pr, pr, pr, z - 2, foco, .8); const g = pivo(W - pr, pr, z - 1); const s = new THREE.Group(); s.position.x = -(W - 2 * pr - fw - .6); g.add(s); vidro(W - 2 * pr - fw - .6, H - 2 * pr, 0, 0, 0, s, .8); pux(s, 5); mover(g, 'rotation.y', 1.15); }
       else { const lw = W / 2 + 3; vidro(lw, H - 2 * pr - 2, pr, pr + 1, z - 3, foco, .8); const g = pivo(W - pr - lw, pr + 1, z - .5); vidro(lw, H - 2 * pr - 3, 0, 0, 0, g, .8); pux(g, 5); mover(g, 'position.x', W - pr - lw - (W / 2 - 12)); }
-      pessoa = { x: -90, z: 160 };
+      pessoa = { x: W + T + 75, z: 150 };
     }
 
     /* ===== guarda-corpo ===== */
@@ -392,6 +410,12 @@ export function criar3D(view) {
     if (st.p === 'armario') {
       const prof = st.m === 'aereo' ? 35 : st.m === 'coluna' ? 58 : 55, alt = 270;
       muro(-250, 0, W + 500, alt); chao(-250, W + 250, 0, 500, sup(TEX.piso, TEX.nPiso, W + 500, 500, 90, { roughness: .28, color: 0xe9e4da }, 1)); luzQuente(root, W / 2, alt - 20, 140, 2.5e4, 900);
+      { const rb = (w, h, d, mat, x, y, zz, r = 2) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat); m.position.set(x + w / 2, y + h / 2, zz + d / 2); m.castShadow = m.receiveShadow = true; root.add(m); return m; };
+        const aco = std({ color: 0xd9dcdf, metalness: 1, roughness: .28, roughnessMap: TEX.rEscovado });
+        const fx = W + 25; rb(75, 185, 68, aco, fx, 0, 0, 3); rb(1.2, 150, 1, std({ color: 0x222222 }), fx + 37, 30, 68.2, .3); [fx + 33, fx + 41].forEach(x => rb(2.2, 50, 3, inox, x - 1, 95, 69, 1));
+        if (st.m !== 'aereo') { const pend = (x) => { const fio = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, alt - 200, 6), std({ color: 0x111111 })); fio.position.set(x, 200 + (alt - 200) / 2, 110); root.add(fio); const cup = new THREE.Mesh(new THREE.SphereGeometry(13, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0x1a1a1a, metalness: .6, roughness: .35, side: THREE.DoubleSide })); cup.position.set(x, 187, 110); root.add(cup); const bulbo = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a8, emissiveIntensity: noite ? 6 : 2 })); bulbo.position.set(x, 186, 110); root.add(bulbo); luzQuente(root, x, 180, 110, 9e3, 500); };
+          pend(W * .3); pend(W * .7); }
+        planta(root, -110, 48, 60, 1.6); const vaso = new THREE.Mesh(new THREE.CylinderGeometry(24, 18, 50, 28), std({ color: 0xc9c2b6, roughness: .8 })); vaso.position.set(-110, 25, 60); vaso.castShadow = true; root.add(vaso); }
       caixa(W, 60, .6, sup(TEX.azulejo, TEX.nAzulejo, W, 60, 30, { roughness: .1 }, 1), 0, 88, 0, root, false);
       const y0 = peit, fr = st.op.frente, px = st.op.puxador;
       const corpo = (x, y, w, h, p) => caixa(w, h, p - 2, std({ color: 0x1a1714, roughness: .8 }), x, y, 0);
@@ -488,6 +512,7 @@ export function criar3D(view) {
 
   const fmtN = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
+  function voarPara(pos, alvo, vel) { const lim = [controls.minDistance, controls.maxDistance, controls.minAzimuthAngle, controls.maxAzimuthAngle]; controls.minDistance = 0; controls.maxDistance = Infinity; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity; voo = { de: camera.position.clone(), ate: pos, alvoDe: controls.target.clone(), alvoAte: alvo, t: 0, vel }; setTimeout(() => { [controls.minDistance, controls.maxDistance, controls.minAzimuthAngle, controls.maxAzimuthAngle] = lim; }, 900); }
   function enquadra(foco, p, voar, az0, po0) {
     const b = new THREE.Box3().setFromObject(foco), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); c.y += s.y * .07;
     const asp = camera.aspect, f = THREE.MathUtils.degToRad(camera.fov / 2);
@@ -496,8 +521,9 @@ export function criar3D(view) {
     const alvo = new THREE.Vector3(c.x + dist * Math.sin(po) * Math.sin(az), c.y + dist * Math.cos(po), c.z + dist * Math.sin(po) * Math.cos(az));
     controls.minDistance = dist * .35; controls.maxDistance = dist * 2.4;
     if (voar) {
-      const de = c.clone().add(alvo.clone().sub(c).multiplyScalar(1.55)); de.x -= dist * .35;
-      voo = { de, ate: alvo, alvo: c.clone(), t: 0 }; camera.position.copy(de); controls.target.copy(c);
+      const prim = !jaVoou; jaVoou = true;
+      const de = prim ? c.clone().add(new THREE.Vector3(-dist * 1.25, dist * .55, dist * .9)) : c.clone().add(alvo.clone().sub(c).multiplyScalar(1.55)); if (!prim) de.x -= dist * .35;
+      voo = { de, ate: alvo, alvo: c.clone(), t: 0, vel: prim ? .0075 : .028 }; camera.position.copy(de); controls.target.copy(c);
     } else { voo = null; controls.target.copy(c); camera.position.copy(alvo); }
     controls.update();
   }
@@ -567,15 +593,18 @@ export function criar3D(view) {
     const led = new THREE.Mesh(new THREE.BoxGeometry(d.w + 70, .6, 2), new THREE.MeshStandardMaterial({ color: 0xfff1dc, emissive: 0xffd9a8, emissiveIntensity: noite ? 5 : 0 })); led.position.set(xD + d.w / 2, d.h + 24.6, 85); root.add(led);
     if (noite) { const l = new THREE.SpotLight(0xffd9a8, 3e4, 0, 1.1, .8, 2); l.position.set(xD + d.w / 2, d.h + 22, 60); l.target.position.set(xD + d.w / 2, 0, 40); root.add(l); root.add(l.target); }
     // peças nos seus lugares
-    const poe = (cfg, x, y, z = 0) => { const gr = new THREE.Group(); gr.position.set(x, y, z); root.add(gr); construir(cfg, P, gr, gr, false); return gr; };
-    poe(g, xG, 0); poe(d, xD, 0); poe({ ...j, h: j.h }, xJ, 0);
-    poe({ ...fa, w: faW, h: faH }, xF, F + LJ);
-    poe({ ...gc, w: gcW }, (Wt - gcW) / 2, F + LJ, sacada - 12);
+    const poe = (cfg, x, y, z = 0, p) => { const gr = new THREE.Group(); gr.position.set(x, y, z); root.add(gr); construir(cfg, P, gr, gr, false); if (p) { gr.userData.peca = p; alvos.push(gr); } return gr; };
+    poe(g, xG, 0, 0, 'portao'); poe(d, xD, 0, 0, 'porta'); poe({ ...j, h: j.h }, xJ, 0, 0, 'janela');
+    poe({ ...fa, w: faW, h: faH }, xF, F + LJ, 0, 'fachada');
+    poe({ ...gc, w: gcW }, (Wt - gcW) / 2, F + LJ, sacada - 12, 'guarda');
+    escolher = p => { const gr = alvos.find(a => a.userData.peca === p); let c, sz; if (gr) { const b = new THREE.Box3().setFromObject(gr); c = b.getCenter(new THREE.Vector3()); sz = b.getSize(new THREE.Vector3()); } else { c = p === 'box' ? new THREE.Vector3(banh[0] + 35, banh[1] + 30, 0) : new THREE.Vector3(Wt, F * .5, -prof * .45); sz = new THREE.Vector3(200, 200, 1); }
+      const lado = p === 'armario' ? new THREE.Vector3(1, .15, .25).normalize() : new THREE.Vector3(.18, .1, 1).normalize();
+      const dist = Math.max(sz.x, sz.y, 160) * 1.6; voarPara(c.clone().add(lado.multiplyScalar(dist)), c, .045); realce(null); setTimeout(() => aoEscolher(p), 520); };
     // janelinha do banheiro (basculante jateada) e da cozinha nos fundos
     const bj = { ...j, p: 'janela', m: 'basc', w: banh[2], h: banh[3], vidro: 'jateado', op: { tela: 'nao' } };
     const gb = new THREE.Group(); gb.position.set(banh[0], banh[1] - 160, 0); root.add(gb); construir(bj, P, gb, gb, false);
     // pinos para entrar em cada ambiente
-    const pin = (p, txt, x, y, z) => { const el = document.createElement('button'); el.type = 'button'; el.className = 'pin'; el.innerHTML = `<b>+</b>${txt}`; el.onclick = () => aoEscolher(p); labels.appendChild(el); dims.push({ el, mid: new THREE.Vector3(x, y, z), pin: 1 }); };
+    const pin = (p, txt, x, y, z) => { const el = document.createElement('button'); el.type = 'button'; el.className = 'pin'; el.dataset.p = p; el.innerHTML = `<b>+</b>${txt}`; el.onclick = () => escolher(p); labels.appendChild(el); dims.push({ el, mid: new THREE.Vector3(x, y, z), pin: 1 }); };
     pin('portao', 'Portão', xG + g.w / 2, g.h / 2, 20); pin('porta', 'Porta', xD + d.w / 2, d.h * .6, 20); pin('janela', 'Janela', xJ + j.w / 2, peitJ + j.h / 2, 20);
     pin('fachada', 'Fachada', xF + faW * .35, F + LJ + faH * .78, 10); pin('guarda', 'Sacada', (Wt + gcW) / 2 - 70, F + LJ + gc.h * .5, sacada);
     pin('box', 'Banheiro', banh[0] + banh[2] / 2, banh[1] + banh[3] + 22, 10); pin('armario', 'Cozinha', Wt + T + 2, F * .55, -prof * .45);
@@ -608,13 +637,23 @@ export function criar3D(view) {
   }
   function loop() {
     requestAnimationFrame(loop);
-    if (voo) { voo.t = Math.min(1, voo.t + .028); const e = 1 - Math.pow(1 - voo.t, 3); camera.position.lerpVectors(voo.de, voo.ate, e); if (voo.t >= 1) voo = null; sujo = true; }
+    if (voo) { voo.t = Math.min(1, voo.t + (voo.vel || .028)); const e = voo.t < .5 ? 4 * voo.t ** 3 : 1 - Math.pow(-2 * voo.t + 2, 3) / 2; camera.position.lerpVectors(voo.de, voo.ate, e); if (voo.alvoDe) controls.target.lerpVectors(voo.alvoDe, voo.alvoAte, e); if (voo.t >= 1) voo = null; sujo = true; }
     const mudou = controls.update();
     if (anim) { let fim = true; movers.forEach(m => { const v = get(m), nv = v + (m.alvo - v) * .085; if (Math.abs(m.alvo - nv) > .002 * Math.max(1, Math.abs(m.alvo - m.de))) fim = false; set(m, Math.abs(m.alvo - nv) < 1e-3 ? m.alvo : nv); }); if (fim) { movers.forEach(m => set(m, m.alvo)); anim = 0; } sujo = true; }
     if (mudou || sujo) { if (composer) composer.render(); else renderer.render(scene, camera); rotula(); sujo = false; }
   }
   controls.addEventListener('change', () => { sujo = true; });
-  controls.addEventListener('start', () => { voo = null; });
+  controls.addEventListener('start', () => { voo = null; labels.classList.add('arrasta'); });
+  controls.addEventListener('end', () => labels.classList.remove('arrasta'));
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  const acerta = ev => { if (!alvos.length) return null; const r = renderer.domElement.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(alvos, true)[0]; if (!h) return null; let o = h.object; while (o && !o.userData.peca) o = o.parent; return o; };
+  function realce(gr) { if (realcado === gr) return; const pinta = (g, on) => g && g.traverse(m => { if (m.isMesh && m.material && 'emissive' in m.material) { if (on) { m.userData.em = m.material.emissive.getHex(); m.userData.ei = m.material.emissiveIntensity; m.material.emissive.set(0xc9a96e); m.material.emissiveIntensity = .28; } else if (m.userData.em !== undefined) { m.material.emissive.setHex(m.userData.em); m.material.emissiveIntensity = m.userData.ei; } } });
+    pinta(realcado, false); pinta(gr, true); realcado = gr; renderer.domElement.style.cursor = gr ? 'pointer' : ''; labels.querySelectorAll('.pin').forEach(el => el.classList.toggle('on', !!gr && el.dataset.p === gr.userData.peca)); sujo = true; }
+  let quadroH = 0, baixo = null;
+  renderer.domElement.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse' || ev.buttons) return; cancelAnimationFrame(quadroH); quadroH = requestAnimationFrame(() => realce(acerta(ev))); });
+  renderer.domElement.addEventListener('pointerleave', () => realce(null));
+  renderer.domElement.addEventListener('pointerdown', ev => { baixo = { x: ev.clientX, y: ev.clientY, t: performance.now() }; });
+  renderer.domElement.addEventListener('pointerup', ev => { if (!baixo) return; const ok = Math.hypot(ev.clientX - baixo.x, ev.clientY - baixo.y) < 8 && performance.now() - baixo.t < 450; baixo = null; if (!ok) return; const g = acerta(ev); if (g) { realce(g); escolher(g.userData.peca); } });
   const veu = document.createElement('div'); veu.className = 'veu'; view.appendChild(veu);
   let fila = 0;
   const trocar = (fn, fade) => { const id = ++fila; if (!fade) return fn(); veu.classList.add('on'); setTimeout(() => { if (id !== fila) return; fn(); requestAnimationFrame(() => veu.classList.remove('on')); }, 230); };
