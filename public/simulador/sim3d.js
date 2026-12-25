@@ -111,19 +111,30 @@ export function criar3D(view) {
   const SOL_DIR = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 38), THREE.MathUtils.degToRad(-35));
   const novoCeu = esc => { const k = new Sky(); k.scale.setScalar(esc); const u = k.material.uniforms; u.turbidity.value = 2.6; u.rayleigh.value = 2.2; u.mieCoefficient.value = .004; u.mieDirectionalG.value = .82; u.sunPosition.value.copy(SOL_DIR); return k; };
   const ceu = new THREE.Group();
-  const ceuTex = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
-    const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#2f6fb8'); gr.addColorStop(.55, '#6fa6dc'); gr.addColorStop(.9, '#b9d4ea'); gr.addColorStop(1, '#dfe9ef'); g.fillStyle = gr; g.fillRect(0, 0, 2048, 512); g.fillStyle = '#c9ccc4'; g.fillRect(0, 512, 2048, 512);
-    for (let i = 0; i < 26; i++) { const x = Math.random() * 2048, y = 200 + Math.random() * 260, s = .5 + Math.random(); for (let k = 0; k < 14; k++) { const rx = (40 + Math.random() * 70) * s, cx = x + (Math.random() - .5) * 220 * s, cy = y + (Math.random() - .5) * 26 * s, gg = g.createRadialGradient(cx, cy, 0, cx, cy, rx); gg.addColorStop(0, 'rgba(255,255,255,.55)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gg; g.beginPath(); g.ellipse(cx, cy, rx, rx * .38, 0, 0, 7); g.fill(); } }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t; })();
-  const envCeu = (() => { const sc = new THREE.Scene(); sc.add(novoCeu(60)); const chao = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: 0x5d6150 })); chao.rotation.x = -Math.PI / 2; chao.position.y = -4; sc.add(chao); return pmrem.fromScene(sc, .02, .1, 200).texture; })();
+  const fazCeu = (cores, nuvem, solp) => { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 512); cores.forEach(([p, k]) => gr.addColorStop(p, k)); g.fillStyle = gr; g.fillRect(0, 0, 2048, 512); g.fillStyle = '#b9bcb4'; g.fillRect(0, 512, 2048, 512);
+    if (solp) { const [sx, sy, sc] = solp, gs = g.createRadialGradient(sx, sy, 0, sx, sy, 420); gs.addColorStop(0, sc); gs.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gs; g.fillRect(sx - 420, sy - 420, 840, 840); }
+    for (let i = 0; i < 26; i++) { const x = Math.random() * 2048, y = 200 + Math.random() * 260, s = .5 + Math.random(); for (let k = 0; k < 14; k++) { const rx = (40 + Math.random() * 70) * s, cx = x + (Math.random() - .5) * 220 * s, cy = y + (Math.random() - .5) * 26 * s, gg = g.createRadialGradient(cx, cy, 0, cx, cy, rx); gg.addColorStop(0, nuvem); gg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gg; g.beginPath(); g.ellipse(cx, cy, rx, rx * .38, 0, 0, 7); g.fill(); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t; };
+  const CEUS = {};
+  const HORAS = {
+    manha: { el: 22, az: 55, cor: 0xffe6c8, sol: 3.6, hemi: .34, exp: .64, ceu: () => fazCeu([[0, '#3d7cc4'], [.55, '#86b6e2'], [.88, '#d3e3ee'], [1, '#f2ead8']], 'rgba(255,255,255,.55)', [1600, 470, 'rgba(255,240,210,.55)']) },
+    tarde: { el: 38, az: -35, cor: 0xffefdc, sol: 4.2, hemi: .3, exp: .6, ceu: () => fazCeu([[0, '#2f6fb8'], [.55, '#6fa6dc'], [.9, '#b9d4ea'], [1, '#dfe9ef']], 'rgba(255,255,255,.55)') },
+    por: { el: 7, az: -68, cor: 0xff8c4a, sol: 3.4, hemi: .22, exp: .78, ceu: () => fazCeu([[0, '#1d2f5c'], [.45, '#5a5a8a'], [.75, '#d9826a'], [.92, '#f6b26b'], [1, '#ffd59a']], 'rgba(255,190,150,.5)', [420, 500, 'rgba(255,170,90,.9)']) },
+  };
+  let solDir = new THREE.Vector3(-.5, .7, .5).normalize(), hora = 'tarde';
+  const envCeu = (() => { const sc = new THREE.Scene(); sc.add(novoCeu(60)); const chao = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: 0x8e9283 })); chao.rotation.x = -Math.PI / 2; chao.position.y = -4; sc.add(chao); return pmrem.fromScene(sc, .02, .1, 200).texture; })();
   const fundoNoite = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#04070f'); gr.addColorStop(.55, '#0d1730'); gr.addColorStop(1, '#2a2b3a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 
   const camera = new THREE.PerspectiveCamera(30, 1, 5, 80000);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
-  controls.minPolarAngle = .55; controls.maxPolarAngle = 1.62;
-  controls.minAzimuthAngle = -1.15; controls.maxAzimuthAngle = 1.15;
-  controls.rotateSpeed = .7; controls.zoomSpeed = .8;
+  controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = true; controls.screenSpacePanning = true; controls.panSpeed = .6;
+  controls.minPolarAngle = .2; controls.maxPolarAngle = 1.56;
+  controls.minAzimuthAngle = -1.5; controls.maxAzimuthAngle = 1.5;
+  controls.rotateSpeed = .55; controls.zoomSpeed = .7;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  let limAlvo = null, acao = null, zMax = 1e9;
+  const prende = () => { if (!limAlvo) return; const t = controls.target, antes = t.clone(); t.clamp(limAlvo.min, limAlvo.max); camera.position.add(t.clone().sub(antes)); if (camera.position.y < 15) camera.position.y = 15; if (camera.position.z > zMax) camera.position.z = zMax; };
 
   const hemi = new THREE.HemisphereLight(0xf3f1ec, 0x6b5d4e, .5); scene.add(hemi);
   const sol = new THREE.DirectionalLight(0xffeedd, 3); sol.castShadow = true;
@@ -146,25 +157,33 @@ export function criar3D(view) {
     } catch (e) { console.warn('pós-processamento desligado', e); composer = null; }
   }
   let noite = false;
-  const ambienteLuz = (tipo, n) => {
-    noite = n; const ext = tipo === 'ext';
+  const ambienteLuz = (tipo, n, h) => {
+    noite = n; hora = n ? 'noite' : (h || 'tarde'); const ext = tipo === 'ext';
     if (n) { scene.background = fundoNoite; scene.environment = envSala; envK = .07; ceu.visible = false; sol.intensity = .18; sol.color.set(0x9db4ff); hemi.intensity = .06; renderer.toneMappingExposure = 1.05; }
-    else if (ext) { scene.background = ceuTex; scene.backgroundIntensity = 1; scene.environment = envCeu; envK = .65; ceu.visible = true; sol.intensity = 4.2; sol.color.set(0xffefdc); hemi.intensity = .3; renderer.toneMappingExposure = .6; }
-    else { scene.background = new THREE.Color(0xcbc3b6); scene.environment = envSala; envK = .8; ceu.visible = false; sol.intensity = 1.6; sol.color.set(0xfff2e2); hemi.intensity = .55; renderer.toneMappingExposure = .9; }
+    else if (ext) { const H = HORAS[hora] || HORAS.tarde; scene.background = CEUS[hora] || (CEUS[hora] = H.ceu()); scene.environment = envCeu; envK = hora === 'por' ? .45 : .65; ceu.visible = true; sol.intensity = H.sol; sol.color.set(H.cor); hemi.intensity = H.hemi; hemi.color.set(hora === 'por' ? 0xffd2b0 : 0xf3f1ec); renderer.toneMappingExposure = H.exp; }
+    else { scene.background = new THREE.Color(hora === 'por' ? 0xbfae9c : 0xcbc3b6); scene.environment = envSala; envK = .8; ceu.visible = false; sol.intensity = 1.6; sol.color.set(hora === 'por' ? 0xffb37a : 0xfff2e2); hemi.intensity = .55; renderer.toneMappingExposure = .9; }
+    { const H = HORAS[hora] || HORAS.tarde; solDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - H.el), THREE.MathUtils.degToRad(H.az)); }
     if (bloom) bloom.enabled = n;
   };
-  const luzQuente = (pai, x, y, z, forca, alcance = 0) => { const l = new THREE.PointLight(0xffc68a, forca * (noite ? 1 : .8), alcance, 2); l.position.set(x, y, z); pai.add(l); return l; };
+  const luzQuente = (pai, x, y, z, forca, alcance = 0) => { const l = new THREE.PointLight(0xffc68a, forca * (noite ? 1 : hora === 'por' ? 1 : .8), alcance, 2); l.position.set(x, y, z); pai.add(l); return l; };
   const arandela = (pai, x, y, z) => {
     const m = new THREE.Mesh(new RoundedBoxGeometry(9, 26, 7, 2, 1.2), std({ color: 0x1b1b1b, roughness: .4, metalness: .6 })); m.position.set(x, y, z + 3.5); m.castShadow = true; pai.add(m);
-    const lz = new THREE.Mesh(new THREE.BoxGeometry(6, 1, 5), new THREE.MeshStandardMaterial({ color: 0xffd9a8, emissive: 0xffc68a, emissiveIntensity: noite ? 6 : 0 })); lz.position.set(x, y - 13.2, z + 3.5); pai.add(lz);
-    if (noite) { const l = new THREE.SpotLight(0xffc68a, 2.6e4, 0, .9, .9, 2); l.position.set(x, y - 14, z + 5); l.target.position.set(x, y - 200, z + 8); pai.add(l); pai.add(l.target); }
+    const lz = new THREE.Mesh(new THREE.BoxGeometry(6, 1, 5), new THREE.MeshStandardMaterial({ color: 0xffd9a8, emissive: 0xffc68a, emissiveIntensity: noite ? 6 : hora === 'por' ? 3 : 0 })); lz.position.set(x, y - 13.2, z + 3.5); pai.add(lz);
+    if (noite || hora === 'por') { const l = new THREE.SpotLight(0xffc68a, noite ? 2.6e4 : 1.2e4, 0, .9, .9, 2); l.position.set(x, y - 14, z + 5); l.target.position.set(x, y - 200, z + 8); pai.add(l); pai.add(l.target); }
   };
 
   const labels = document.createElement('div'); labels.className = 'lbls'; view.appendChild(labels);
 
+  let vidros = [], cubo = null;
+  const reflexo = (pos) => {
+    if (!cubo) cubo = new THREE.CubeCamera(5, 40000, new THREE.WebGLCubeRenderTarget(alta ? 512 : 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
+    const esc = []; scene.traverse(o => { if (o.isMesh && vidros.includes(o.material) && o.visible) { esc.push(o); o.visible = false; } });
+    const lb = labels.style.display; cubo.position.copy(pos); scene.add(cubo); cubo.update(renderer, scene); scene.remove(cubo); esc.forEach(o => o.visible = true);
+    vidros.forEach(m => { if (m.metalness > .5 || m.transmission) { m.envMap = cubo.renderTarget.texture; m.envMapIntensity = m.metalness > .5 ? 1 : .8; m.needsUpdate = true; } }); sujo = true;
+  };
   let jaVoou = false, alvos = [], escolher = () => {}, realcado = null;
   let root = null, movers = [], dims = [], pins = [], aberto = false, anim = 0, sujo = true, ultimoTipo = '', ultimoP = '', modo = '', focoAtual = null, voo = null;
-  const novaCena = () => { if (root) { scene.remove(root); limpa(root); } root = new THREE.Group(); scene.add(root); movers = []; dims = []; pins = []; alvos = []; realcado = null; renderer.domElement.style.cursor = ''; labels.innerHTML = ''; };
+  const novaCena = () => { if (root) { scene.remove(root); limpa(root); } root = new THREE.Group(); scene.add(root); zMax = 1e9; vidros = []; movers = []; dims = []; pins = []; alvos = []; realcado = null; renderer.domElement.style.cursor = ''; labels.innerHTML = ''; };
 
   const base = () => new Set(Object.values(TEX));
   const limpa = o => { const keep = base(); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { ['map', 'normalMap', 'roughnessMap'].forEach(k => { if (x[k] && !keep.has(x[k])) x[k].dispose(); }); x.dispose(); }); }); };
@@ -191,6 +210,8 @@ export function criar3D(view) {
   };
 
 
+  // casas do outro lado da rua (aparecem nos reflexos e quando a câmera gira)
+  const vizinhos = (root, cx, z) => { zMax = z - 120; const cores = [0xd9cbb4, 0xbfc7c9, 0xe4ddd2, 0xc9b49a]; for (let i = -3; i <= 3; i++) { const w = 700 + (i * 137 % 3) * 120, h = 300 + ((i + 3) % 2) * 290, x = cx + i * 1050; const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 600), sup(TEX.reboco, TEX.nReboco, w, h, 100, { color: cores[(i + 3) % 4], roughness: .9 }, .4)); m.position.set(x, h / 2, z + 300); m.receiveShadow = true; root.add(m); const tel = new THREE.Mesh(new THREE.BoxGeometry(w + 30, 18, 630), std({ color: 0x3a3634, roughness: .8 })); tel.position.set(x, h + 9, z + 300); root.add(tel); for (let k = 0; k < Math.floor(w / 220); k++) for (let a = 0; a < Math.floor(h / 290); a++) { const jn = new THREE.Mesh(new THREE.BoxGeometry(120, 110, 4), std({ color: 0x2a3036, metalness: .6, roughness: .15 })); jn.position.set(x - w / 2 + 110 + k * 220, 110 + a * 290 + 50, z - 1); root.add(jn); } if (i % 2 === 0) arvore(root, x + w / 2 + 130, z + 750, 1.3); } };
   /* ---------- montagem ---------- */
   function construir(st, P, root, foco, env) {
     const c = st.cor, cc = COR[c], ehMadeira = c === 'freijo' || c === 'imbuia';
@@ -215,6 +236,7 @@ export function criar3D(view) {
         ? phys({ color: 0xffffff, metalness: 0, roughness: v.r ? .38 : .02, transmission: v.r ? .92 : 1, thickness: 1, ior: 1.52, attenuationColor: ATEN[st.vidro][0], attenuationDistance: ATEN[st.vidro][1], specularIntensity: 1, envMapIntensity: 1.2 })
         : phys({ color: v.c, metalness: 0, roughness: v.r || .03, transparent: true, opacity: v.o, envMapIntensity: 1.1, clearcoat: .6, clearcoatRoughness: .05, side: THREE.DoubleSide, depthWrite: false });
 
+    vidros.push(vidroM);
     const geoCache = {};
     const geoCaixa = (w, h, d, round) => {
       if (!round) return new THREE.BoxGeometry(w, h, d);
@@ -277,7 +299,7 @@ export function criar3D(view) {
         for (let y = 300; y <= h; y += 300) { if (y < h - 10) caixa(w, 14, prof, lajeM, ox - 150, y - 7, -T - prof, root, false); for (let px = ox - 100; px < ox + ow + 120; px += 160) for (let pz = 80; pz < prof - 40; pz += 140) { const pn = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), painel); pn.position.set(px + 30, Math.min(y, h) - 8.5, -T - pz); root.add(pn); } luzQuente(root, ox + ow / 2, Math.min(y, h) - 40, -T - prof * .4, 6e4); if (y > 300) moveis(root, ox + ow / 2, -T - prof + 2, Math.min(w - 40, 320), y - 300 + 7); } }
     };
     const chao = (x0, x1, z0, z1, mat) => { if (!env) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.receiveShadow = true; root.add(m); };
-    const calcada = (x0, x1) => { if (!env) return; chao(x0, x1, -T, 170, sup(TEX.concreto, TEX.nConcreto, x1 - x0, 185, 110, { roughness: .85, color: 0xe2ddd5 })); const g = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 4000, 4000), sup(TEX.grama, TEX.nGrama, x1 - x0 + 4000, 4000, 140, { roughness: 1 }, 1)); g.rotation.x = -Math.PI / 2; g.position.set((x0 + x1) / 2, -.3, 170 + 2000); g.receiveShadow = true; root.add(g); caixa(x1 - x0, 6, 8, sup(TEX.concreto, TEX.nConcreto, x1 - x0, 8, 100, { color: 0xcfc9bf, roughness: .9 }), x0, -2, 168, root); };
+    const calcada = (x0, x1) => { if (!env) return; chao(x0, x1, -T, 170, sup(TEX.concreto, TEX.nConcreto, x1 - x0, 185, 110, { roughness: .85, color: 0xe2ddd5 })); const L = x1 - x0 + 6000, cx = (x0 + x1) / 2; const pl = (w, d, z, mat, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(cx, y, z + d / 2); m.receiveShadow = true; root.add(m); }; pl(L, 730, 170, sup(null, TEX.nConcreto, L, 730, 60, { color: 0x3a3a3c, roughness: .92 }, 1.2), -1); pl(L, 160, 900, sup(TEX.concreto, TEX.nConcreto, L, 160, 110, { roughness: .85, color: 0xd8d2c8 }), -.4); pl(L, 6000, 1060, sup(TEX.grama, TEX.nGrama, L, 6000, 140, { roughness: 1 }, 1), -.6); vizinhos(root, cx, Math.max(1600, 2.7 * Math.max(st.w, st.h + (P[st.p].peitoril || 0)) + 700)); caixa(x1 - x0, 6, 8, sup(TEX.concreto, TEX.nConcreto, x1 - x0, 8, 100, { color: 0xcfc9bf, roughness: .9 }), x0, -2, 168, root); };
     const W = st.w, H = st.h, d = P[st.p]; let peit = d.peitoril;
     if (st.p === 'janela' && ['maxim', 'basc'].includes(st.m)) peit = 160;
     if (st.p === 'armario' && st.m === 'aereo') peit = 150;
@@ -452,7 +474,7 @@ export function criar3D(view) {
   }
 
   function montar(st, P, extras) {
-    tex(); novaCena(); modo = 'peca'; ambienteLuz(['box', 'armario'].includes(st.p) ? 'int' : 'ext', !!extras.noite);
+    tex(); novaCena(); modo = 'peca'; ambienteLuz(['box', 'armario'].includes(st.p) ? 'int' : 'ext', !!extras.noite, extras.hora);
     const foco = new THREE.Group(); root.add(foco);
     const { peit, pessoa } = construir(st, P, root, foco, true);
     const W = st.w, H = st.h;
@@ -480,12 +502,13 @@ export function criar3D(view) {
 
     /* luz do sol acompanha o tamanho da cena */
     const tam = Math.max(W, H + peit, 250);
-    sol.position.set(-tam * .9, tam * 1.6, tam * 1.3); sol.target.position.set(W / 2, (H + peit) / 2, 0);
+    sol.target.position.set(W / 2, (H + peit) / 2, 0); sol.position.copy(sol.target.position).addScaledVector(solDir, tam * 2.3);
     const sc = sol.shadow.camera; sc.left = -tam * 1.4; sc.right = tam * 1.4; sc.top = tam * 1.4; sc.bottom = -tam * 1.4; sc.near = 10; sc.far = tam * 6; sc.updateProjectionMatrix();
 
     aplica(false);
     const tipo = st.p + st.m + extras.pessoa;
     if (tipo !== ultimoTipo || extras.refit) enquadra(foco, st.p, st.p !== ultimoP);
+    if (!noite && !['box', 'armario'].includes(st.p)) reflexo(new THREE.Vector3(W / 2, peit + H / 2, 220));
     ultimoTipo = tipo; ultimoP = st.p; focoAtual = [foco, st.p]; sujo = true;
   }
 
@@ -519,7 +542,8 @@ export function criar3D(view) {
     const dist = Math.max((s.y / 2 + 25) / Math.tan(f), (s.x / 2 + 40) / (Math.tan(f) * asp)) * 1.12 + s.z / 2;
     const az = az0 ?? (p === 'box' ? .32 : .42), po = po0 ?? (p === 'guarda' ? 1.28 : 1.42);
     const alvo = new THREE.Vector3(c.x + dist * Math.sin(po) * Math.sin(az), c.y + dist * Math.cos(po), c.z + dist * Math.sin(po) * Math.cos(az));
-    controls.minDistance = dist * .35; controls.maxDistance = dist * 2.4;
+    controls.minDistance = dist * .25; controls.maxDistance = dist * 1.9;
+    limAlvo = new THREE.Box3(new THREE.Vector3(c.x - s.x * .7 - 100, 15, c.z - s.z * .7 - 150), new THREE.Vector3(c.x + s.x * .7 + 100, c.y + s.y * .6 + 80, c.z + s.z * .7 + 150));
     if (voar) {
       const prim = !jaVoou; jaVoou = true;
       const de = prim ? c.clone().add(new THREE.Vector3(-dist * 1.25, dist * .55, dist * .9)) : c.clone().add(alvo.clone().sub(c).multiplyScalar(1.55)); if (!prim) de.x -= dist * .35;
@@ -540,7 +564,7 @@ export function criar3D(view) {
   }
 
   function montarCasa(casa, P, extras, aoEscolher) {
-    tex(); novaCena(); modo = 'casa'; ambienteLuz('ext', !!extras.noite);
+    tex(); novaCena(); modo = 'casa'; ambienteLuz('ext', !!extras.noite, extras.hora);
     const g = casa.portao, d = casa.porta, j = casa.janela, gc = casa.guarda, fa = casa.fachada;
     const cl = (v, a, b) => Math.max(a, Math.min(b, v));
     const peitJ = ['maxim', 'basc'].includes(j.m) ? 160 : 100;
@@ -567,12 +591,12 @@ export function criar3D(view) {
     bloco(d.w + 80, 12, 110, xD - 40, d.h + 25, -T, std({ color: 0x2c2a28, roughness: .7 }));
     // interior iluminado
     const intM = sup(TEX.reboco, TEX.nReboco, Wt, F, 120, { color: 0x9b8468, roughness: .92, side: THREE.BackSide }, .4);
-    const inter = (y, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(Wt - 2, h, prof - 20), intM); m.position.set(Wt / 2, y + h / 2, -T - prof / 2 - 5); m.receiveShadow = true; root.add(m);
-      const pis = new THREE.Mesh(new THREE.PlaneGeometry(Wt - 4, prof - 24), sup(TEX.piso, TEX.nPiso, Wt, prof, 110, { roughness: .3, color: 0xd9cfc0 })); pis.rotation.x = -Math.PI / 2; pis.position.set(Wt / 2, y + .6, -T - prof / 2 - 5); pis.receiveShadow = true; root.add(pis);
-      luzQuente(root, Wt * .3, y + h - 40, -T - 260, 7e4); luzQuente(root, Wt * .72, y + h - 40, -T - 260, 7e4); };
+    const PI = 540; const inter = (y, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(Wt - 2, h, PI), intM); m.position.set(Wt / 2, y + h / 2, -T - PI / 2 - 2); m.receiveShadow = true; root.add(m);
+      const pis = new THREE.Mesh(new THREE.PlaneGeometry(Wt - 4, PI - 4), sup(TEX.piso, TEX.nPiso, Wt, prof, 110, { roughness: .3, color: 0xd9cfc0 })); pis.rotation.x = -Math.PI / 2; pis.position.set(Wt / 2, y + .6, -T - PI / 2 - 2); pis.receiveShadow = true; root.add(pis);
+      luzQuente(root, Wt * .3, y + h - 45, -T - 300, 2.2e5); luzQuente(root, Wt * .72, y + h - 45, -T - 300, 2.2e5); const pnM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0dc, emissiveIntensity: noite ? 3 : 1.4 }); for (let px = 80; px < Wt - 60; px += 170) for (let pz = 90; pz < PI - 40; pz += 160) { const pn = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), pnM); pn.position.set(px, y + h - 1.5, -T - pz); root.add(pn); } };
     inter(0, F - 1); inter(F + LJ + 1, F2 - 2);
-    moveis(root, xF + faW / 2, -T - 400, Math.min(faW, 420), F + LJ + 1.5);
-    moveis(root, xJ + j.w / 2 - 40, -T - 400, Math.max(260, j.w + 120), .6);
+    moveis(root, xF + faW / 2, -T - PI + 6, Math.min(faW, 420), F + LJ + 1.5);
+    moveis(root, xJ + j.w / 2 - 40, -T - PI + 6, Math.max(260, j.w + 120), .6);
     // chão: grama, calçada, rua e entrada de carro
     const plano = (w, dd, x, z, mat, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, dd), mat); m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, y, z + dd / 2); m.receiveShadow = true; root.add(m); return m; };
     plano(Wt + 6000, 6000, -3000, -5400, sup(TEX.grama, TEX.nGrama, Wt + 6000, 6000, 140, { roughness: 1 }, 1), -.5);
@@ -582,6 +606,7 @@ export function criar3D(view) {
     bloco(Wt + 6000, 14, 14, -3000, -12, 694, sup(TEX.concreto, TEX.nConcreto, 6000, 14, 100, { color: 0xcac4ba, roughness: .9 }), root);
     plano(g.w + 40, 580, xG - 20, 0, sup(TEX.concreto, TEX.nConcreto, g.w + 40, 580, 130, { roughness: .85, color: 0xd5d0c8 }), .1);
     plano(110, 580, xD + d.w / 2 - 55, 0, sup(TEX.piso, TEX.nPiso, 110, 580, 55, { roughness: .6, color: 0xe9e2d6 }, 1), .1);
+    vizinhos(root, Wt / 2, Math.max(1700, 2.7 * Math.max(Wt, F + F2) + 500));
     // muros laterais do lote
     const pmM = parMatCasa(extras.parede);
     bloco(15, 180, 580 + T, -150, 0, -T, pmM(580, 180), root); bloco(15, 180, 580 + T, Wt + 135, 0, -T, pmM(580, 180), root);
@@ -611,11 +636,12 @@ export function criar3D(view) {
     // pessoa na calçada
     if (extras.pessoa) { const pg = new THREE.Group(); root.add(pg); construirPessoa(pg); pg.position.set(xD + d.w + 60, 0, 120); pg.rotation.y = -.3; }
     const tam = Math.max(Wt, F + F2);
-    sol.position.set(-tam * .7, tam * 1.3, tam * 1.1); sol.target.position.set(Wt / 2, F, 0);
-    const sc = sol.shadow.camera; sc.left = -tam; sc.right = tam; sc.top = tam; sc.bottom = -tam; sc.near = 10; sc.far = tam * 5; sc.updateProjectionMatrix();
+    sol.target.position.set(Wt / 2, F, 0); sol.position.copy(sol.target.position).addScaledVector(solDir, tam * 2.2);
+    const sc = sol.shadow.camera; sc.left = -tam * 1.4; sc.right = tam * 1.4; sc.top = tam * 1.4; sc.bottom = -tam * 1.4; sc.near = 10; sc.far = tam * 6; sc.updateProjectionMatrix();
     aberto = !!extras.aberto; aplica(false);
     const fr = new THREE.Group(); fr.add(new THREE.Mesh(new THREE.BoxGeometry(Wt + 20, F + F2 + 100, 120))); fr.children[0].position.set(Wt / 2, (F + F2 + 100) / 2, 20); fr.visible = false; root.add(fr); fr.updateMatrixWorld(true);
     if (ultimoTipo !== 'casa' || extras.refit) { const b = new THREE.Box3().setFromObject(fr.children[0]); enquadraBox(b, ultimoTipo !== 'casa'); }
+    if (!noite) reflexo(new THREE.Vector3(Wt / 2, F + 120, 260));
     ultimoTipo = 'casa'; ultimoP = 'casa'; focoAtual = null; sujo = true;
   }
   function enquadraBox(b, voar) { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(...b.getSize(new THREE.Vector3()).toArray())); m.position.copy(b.getCenter(new THREE.Vector3())); g.add(m); g.updateMatrixWorld(true); enquadra(g, 'casa', voar, .5, 1.36); }
@@ -637,12 +663,19 @@ export function criar3D(view) {
   }
   function loop() {
     requestAnimationFrame(loop);
-    if (voo) { voo.t = Math.min(1, voo.t + (voo.vel || .028)); const e = voo.t < .5 ? 4 * voo.t ** 3 : 1 - Math.pow(-2 * voo.t + 2, 3) / 2; camera.position.lerpVectors(voo.de, voo.ate, e); if (voo.alvoDe) controls.target.lerpVectors(voo.alvoDe, voo.alvoAte, e); if (voo.t >= 1) voo = null; sujo = true; }
+    const agora = performance.now(), dt = Math.min(.1, (agora - (loop.t || agora)) / 1000); loop.t = agora;
+    if (voo) { voo.t = Math.min(1, voo.t + (voo.vel || .028) * 60 * dt); const e = voo.t < .5 ? 4 * voo.t ** 3 : 1 - Math.pow(-2 * voo.t + 2, 3) / 2; camera.position.lerpVectors(voo.de, voo.ate, e); if (voo.alvoDe) controls.target.lerpVectors(voo.alvoDe, voo.alvoAte, e); if (voo.t >= 1) voo = null; sujo = true; }
+    if (acao) { const off = camera.position.clone().sub(controls.target), d = off.length();
+      if (acao === 'esq' || acao === 'dir') off.applyAxisAngle(new THREE.Vector3(0, 1, 0), acao === 'esq' ? .014 : -.014);
+      if (acao === 'perto' || acao === 'longe') off.setLength(THREE.MathUtils.clamp(d * (acao === 'perto' ? .985 : 1.015), controls.minDistance, controls.maxDistance));
+      if (acao === 'cima' || acao === 'baixo') { const sph = new THREE.Spherical().setFromVector3(off); sph.phi = THREE.MathUtils.clamp(sph.phi + (acao === 'cima' ? -.012 : .012), controls.minPolarAngle, controls.maxPolarAngle); off.setFromSpherical(sph); }
+      if (acao === 'sobe' || acao === 'desce') { const dy = (acao === 'sobe' ? 1 : -1) * Math.max(1.5, d * .006); controls.target.y += dy; camera.position.y += dy; }
+      camera.position.copy(controls.target).add(off); voo = null; prende(); sujo = true; }
     const mudou = controls.update();
     if (anim) { let fim = true; movers.forEach(m => { const v = get(m), nv = v + (m.alvo - v) * .085; if (Math.abs(m.alvo - nv) > .002 * Math.max(1, Math.abs(m.alvo - m.de))) fim = false; set(m, Math.abs(m.alvo - nv) < 1e-3 ? m.alvo : nv); }); if (fim) { movers.forEach(m => set(m, m.alvo)); anim = 0; } sujo = true; }
     if (mudou || sujo) { if (composer) composer.render(); else renderer.render(scene, camera); rotula(); sujo = false; }
   }
-  controls.addEventListener('change', () => { sujo = true; });
+  controls.addEventListener('change', () => { if (!voo) prende(); sujo = true; });
   controls.addEventListener('start', () => { voo = null; labels.classList.add('arrasta'); });
   controls.addEventListener('end', () => labels.classList.remove('arrasta'));
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -662,8 +695,18 @@ export function criar3D(view) {
   return {
     montar(st, P, ex) { const novo = st.p !== ultimoP && ultimoP !== ''; trocar(() => montar(st, P, ex), novo); },
     casa(c, P, ex, cb) { trocar(() => montarCasa(c, P, ex, cb), ultimoP !== 'casa' && ultimoP !== ''); },
+    mover(a) { acao = a; },
     abrir(v) { aberto = v; aplica(true); },
     temMovimento: () => movers.length > 0,
+    foto(logo) {
+      if (composer) composer.render(); else renderer.render(scene, camera);
+      const src = renderer.domElement, W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+      const k = Math.max(1, W / 900), pad = 16 * k, bh = 64 * k; g.fillStyle = 'rgba(13,12,11,.78)'; const bw = Math.min(W - 2 * pad, 560 * k);
+      g.beginPath(); g.roundRect(pad, H - bh - pad, bw, bh, 12 * k); g.fill();
+      let x = pad + 14 * k; if (logo && logo.complete && logo.naturalWidth) { const lh = bh - 18 * k, lw = lh * logo.naturalWidth / logo.naturalHeight; g.drawImage(logo, x, H - bh - pad + 9 * k, lw, lh); x += lw + 14 * k; }
+      g.fillStyle = '#e3cc95'; g.font = `600 ${15 * k}px Inter, system-ui, sans-serif`; g.fillText('Minha simulação', x, H - pad - bh + 28 * k); g.fillStyle = '#d8d0c2'; g.font = `${12.5 * k}px Inter, system-ui, sans-serif`; g.fillText('esquadriasmineirense.com.br/simulador', x, H - pad - bh + 48 * k);
+      return c;
+    },
     centralizar() { if (focoAtual) enquadra(focoAtual[0], focoAtual[1], false); sujo = true; },
   };
 }
