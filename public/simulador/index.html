@@ -44,10 +44,24 @@ header nav a:hover{color:var(--gold2)}
 .app{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);min-height:calc(100svh - var(--hh))}
 .stage{position:sticky;top:var(--hh);height:calc(100svh - var(--hh));display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,#2b2723,#100f0d 78%);border-right:1px solid var(--line)}
 .view{position:relative;flex:1;min-height:0}
-.view svg{position:absolute;inset:0;width:100%;height:100%}
+.view>svg{position:absolute;inset:0;width:100%;height:100%}
+.view canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+.view canvas.gl:active{cursor:grabbing}
+.lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.lbls span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:600;color:#16120c;background:#e3cc95;padding:3px 8px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lbls .pin{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:34px;padding:0 12px 0 5px;border:0;border-radius:17px;background:rgba(13,12,11,.78);backdrop-filter:blur(6px);color:#f3ead9;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.lbls .pin b{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#16120c;display:grid;place-items:center;font-size:17px;animation:pul 2.2s infinite}
+.lbls .pin:hover{background:#16120c;color:var(--gold2)}
+@keyframes pul{0%{box-shadow:0 0 0 0 rgba(201,169,110,.7)}70%{box-shadow:0 0 0 10px rgba(201,169,110,0)}100%{box-shadow:0 0 0 0 rgba(201,169,110,0)}}
+.veu{position:absolute;inset:0;background:#100f0d;opacity:0;pointer-events:none;transition:opacity .22s;z-index:1}
+.veu.on{opacity:1}
+.dica{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(13,12,11,.72);color:#eee5d6;font-size:12.5px;padding:7px 14px;border-radius:16px;white-space:nowrap;transition:opacity .6s}
+.dica.fora{opacity:0}
+@media(max-width:900px){.tools .lg{display:none}.lbls .pin{min-height:28px;font-size:11px;padding:0 9px 0 3px;gap:4px}.lbls .pin b{width:21px;height:21px;font-size:15px}.lbls span{font-size:11px;padding:2px 6px}.dica{font-size:11px;bottom:8px}}
 .tools{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:2;pointer-events:none}
 .tools button{pointer-events:auto;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.66);backdrop-filter:blur(6px);color:#eee5d6;font-size:13px;border-radius:19px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
+.tools button[hidden]{display:none}
 .tools .play{margin-left:auto;background:var(--gold);color:#16120c;border-color:var(--gold);font-weight:600}
 .tools .play[aria-pressed="true"]{background:var(--gold2);color:#16120c}
 .cap{padding:14px 20px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;background:rgba(13,12,11,.6)}
@@ -148,10 +162,13 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
  <section class="stage" aria-label="Desenho da peça">
   <div class="view" id="view">
    <div class="tools">
-    <button type="button" id="tPessoa" aria-pressed="true" title="Mostrar uma pessoa de 1,70 m para comparar o tamanho">Pessoa 1,70 m</button>
+    <button type="button" id="tPessoa" aria-pressed="true" title="Mostrar uma pessoa de 1,70 m para comparar o tamanho">Pessoa<span class="lg"> 1,70 m</span></button>
     <button type="button" id="tCotas" aria-pressed="true">Medidas</button>
+    <button type="button" id="tCasa" aria-pressed="false" hidden>Ver a casa toda</button>
+    <button type="button" id="tCentro" hidden title="Voltar a câmera para a frente" aria-label="Centralizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg><span class="lg">Centralizar</span></button>
     <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
    </div>
+   <p class="dica" id="dica" hidden>Arraste para girar · Pinça ou rodinha para aproximar</p>
   </div>
   <div class="cap">
    <div><h1 id="titulo"></h1><p id="resumo"></p></div>
@@ -160,7 +177,7 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
  </section>
 
  <section class="panel" aria-label="Opções">
-  <div class="intro step"><h2>Simulador</h2><p>Escolha a peça, a medida e o acabamento. O desenho fica em escala, ao lado de uma pessoa de 1,70 m. Junte quantas peças quiser na lista e mande tudo de uma vez pelo WhatsApp.</p></div>
+  <div class="intro step"><h2>Monte a sua casa</h2><p>Escolha cada parte da casa: portão, porta, janela, sacada, fachada, box e armário. Tudo o que você monta fica guardado no lugar. Gire a casa em 3D, entre em cada ambiente e mande tudo de uma vez pelo WhatsApp.</p></div>
   <div id="steps"></div>
   <div class="step" id="pedido">
    <h3>Sua lista <small id="nItens"></small></h3>
@@ -185,6 +202,7 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
 <dialog id="dlg"><figure style="margin:0"><img id="dlgImg" alt=""><p id="dlgCap"></p></figure><button type="button" aria-label="Fechar" id="dlgX">&times;</button></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 {
 const WA='https://wa.me/5564999299800?text=';
@@ -299,17 +317,17 @@ const montaPainel=()=>{const d=P[st.p],mod=d.mod.find(m=>m[0]===st.m);let n=1;co
 const usaVidro=()=>{const p=st.p,f=st.fill;if(['janela','box','guarda','fachada'].includes(p))return st.p!=='guarda'||st.m!=='tubular';
  if(p==='porta')return st.m==='correr'||f==='vidro'||f==='lambriVisor';if(p==='portao')return f==='visores';if(p==='armario')return st.op.frente==='vidro';return false};
 
-stepsEl.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');const fo=e.target.closest('button[data-foto]');
+stepsEl.addEventListener('click',e=>{if(e.target.closest('button[data-v]'))toque=1;const b=e.target.closest('button[data-v]');const fo=e.target.closest('button[data-foto]');
  if(fo){$('dlgImg').src=`/img/obras/${fo.dataset.foto}.webp`;$('dlgImg').alt=fo.dataset.t;$('dlgCap').textContent=fo.dataset.t;const d=$('dlg');d.showModal?d.showModal():d.setAttribute('open','');return}
  if(!b)return;const k=b.closest('[data-k]').dataset.k,v=b.dataset.v;
- if(k==='p'){padrao(v);montaPainel();return desenha()}
+ if(k==='p'){modoCasa=false;vaiPara(v);montaPainel();return desenha()}
  if(k==='m'){st.m=v;const mod=P[st.p].mod.find(m=>m[0]===v);[st.w,st.h]=mod[2][1]||mod[2][0];st.custom=false;st.aberto=false;if(st.p==='porta'&&v==='correr')st.fill='vidro';montaPainel();return desenha()}
  if(k==='size'){if(v==='custom'){st.custom=true;montaPainel();$('iW').focus();return}st.custom=false;[st.w,st.h]=v.split('x').map(Number);montaPainel();return desenha()}
  if(k.startsWith('op:'))st.op[k.slice(3)]=v;else st[k]=v;
  const muda=(k==='fill'||k==='op:frente');montaPainel();desenha();if(muda)return;
 });
-stepsEl.addEventListener('input',e=>{const t=e.target;if(!['iW','iH','iQ'].includes(t.id))return;const d=P[st.p];
- if(t.id==='iQ'){st.qtd=Math.max(1,Math.min(99,parseInt(t.value)||1));return atualizaCap()}
+stepsEl.addEventListener('input',e=>{const t=e.target;if(!['iW','iH','iQ'].includes(t.id))return;toque=1;const d=P[st.p];
+ if(t.id==='iQ'){st.qtd=Math.max(1,Math.min(99,parseInt(t.value)||1));guarda();return atualizaCap()}
  const w=parseFloat($('iW').value),hh=parseFloat($('iH').value);const ok=w>=d.lim[0]&&w<=d.lim[1]&&hh>=d.lim[2]&&hh<=d.lim[3];
  $('dimHint').classList.toggle('warn',!ok);if(!ok)return;st.w=w;st.h=hh;st.custom=true;
  stepsEl.querySelectorAll('[data-k="size"] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='custom'));desenha()});
@@ -317,7 +335,7 @@ stepsEl.addEventListener('input',e=>{const t=e.target;if(!['iW','iH','iQ'].inclu
 /* ---------- desenho ---------- */
 const view=$('view');let uid=0;
 const corDe=id=>CORES.find(c=>c[0]===id);
-const desenha=()=>{const c=corDe(st.cor),wood=c[3].startsWith('wood');const base=wood?`url(#${c[3]})`:c[3];
+const desenha2D=()=>{const c=corDe(st.cor),wood=c[3].startsWith('wood');const base=wood?`url(#${c[3]})`:c[3];
  const S=[];let gid=0;const clips=[];
  const fillGl=()=>`url(#gl)`;
  /* perfil com sombreado */
@@ -446,7 +464,7 @@ const desenha=()=>{const c=corDe(st.cor),wood=c[3].startsWith('wood');const base
   <rect x="${VX}" y="${VY}" width="${VW}" height="${-VY}" fill="${st.parede==='tijolo'&&fundo!=='azulejo'?'url(#tij)':parede}"/><rect x="${VX}" y="${VY}" width="${VW}" height="${-VY}" fill="url(#shh)" opacity=".35"/>
   <rect x="${VX}" y="0" width="${VW}" height="${VY+VH}" fill="url(#chao)"/><rect x="${VX}" y="0" width="${VW}" height="1.2" fill="#000" opacity=".25"/>
   ${pessoa}${sombra}${item}${extra}${cot}</svg>`;
- const old=view.querySelector('svg');if(old)old.remove();view.insertAdjacentHTML('beforeend',svg);
+ const old=view.querySelector(':scope>svg');if(old)old.remove();view.insertAdjacentHTML('beforeend',svg);
  aplicaAbertura(false);atualizaCap()};
 
 function puxPorta(W,top,H){const p=st.op.puxador;if(p==='emb')return `<rect x="${W-12}" y="${top+H-130}" width="4" height="36" rx="1" fill="#000" opacity=".55"/>`;
@@ -456,9 +474,30 @@ function socio(W,top,H){if(st.op.soc!=='sim')return '';const bot=top+H,pw=Math.m
 
 const aplicaAbertura=anim=>{view.querySelectorAll('.mv').forEach(g=>{if(!anim)g.style.transition='none';g.style.transform=st.aberto?g.dataset.open:'none';if(!anim){g.getBoundingClientRect();g.style.transition=''}});$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':'Ver abrindo';
  $('tAbrir').hidden=!view.querySelector('.mv')};
-$('tAbrir').onclick=()=>{st.aberto=!st.aberto;aplicaAbertura(true)};
+$('tAbrir').onclick=()=>{st.aberto=!st.aberto;if(g3){g3.abrir(st.aberto);botoes();return}aplicaAbertura(true)};
 $('tPessoa').onclick=()=>{st.pessoa=!st.pessoa;$('tPessoa').setAttribute('aria-pressed',st.pessoa);desenha()};
 $('tCotas').onclick=()=>{st.cotas=!st.cotas;$('tCotas').setAttribute('aria-pressed',st.cotas);desenha()};
+
+/* ---------- 3D e casa ---------- */
+let g3=null,modoCasa=true,toque=0;
+let casa={};try{casa=JSON.parse(localStorage.getItem('em_casa')||'{}')}catch(e){}
+Object.keys(casa).forEach(k=>{if(!P[k])delete casa[k]});
+const emCasa=()=>modoCasa&&!!g3;
+const guarda=()=>{if(!toque||emCasa())return;casa[st.p]=snap();try{localStorage.setItem('em_casa',JSON.stringify(casa))}catch(e){}};
+const ehPadrao=s=>P[s.p].mod.find(m=>m[0]===s.m)[2].some(([w,h])=>w===s.w&&h===s.h);
+function vaiPara(p){if(casa[p]){Object.assign(st,JSON.parse(JSON.stringify(casa[p])));st.aberto=false;st.custom=!ehPadrao(st)}else padrao(p)}
+const padraoDe=p=>{const sv=JSON.parse(JSON.stringify(st));padrao(p);const r=snap();Object.assign(st,sv);return r};
+const cfgCasa=()=>{const c={};['porta','janela','portao','guarda','fachada'].forEach(p=>c[p]=casa[p]&&casa[p].p===p?JSON.parse(JSON.stringify(casa[p])):(p===st.p&&!emCasa()?snap():padraoDe(p)));return c};
+const botoes=()=>{$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':(emCasa()?'Abrir tudo':'Ver abrindo');$('tCasa').setAttribute('aria-pressed',emCasa());$('tCasa').textContent=emCasa()?'Ver a peça':'Casa toda';$('tCotas').hidden=emCasa();document.body.classList.toggle('casa',emCasa());const sb=document.querySelector('[data-send1]');sb.textContent=emCasa()?'Enviar a casa no WhatsApp':'Enviar este no WhatsApp';document.querySelector('.cap [data-add]').textContent=emCasa()?'Adicionar a casa à lista':'Adicionar à lista'};
+const entra=p=>{modoCasa=false;st.aberto=false;vaiPara(p);montaPainel();desenha();if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})};
+const desenha=()=>{guarda();if(!g3)return desenha2D();
+ const ex={pessoa:st.pessoa,cotas:st.cotas,aberto:st.aberto,parede:st.parede};
+ if(modoCasa)g3.casa(cfgCasa(),P,ex,entra);else g3.montar(JSON.parse(JSON.stringify(st)),P,ex);
+ botoes();atualizaCap()};
+$('tCasa').onclick=()=>{guarda();modoCasa=!modoCasa;st.aberto=false;desenha()};
+$('tCentro').onclick=()=>g3&&g3.centralizar();
+window.ativa3D=api=>{g3=api;const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;desenha();
+ const dica=$('dica');dica.hidden=false;setTimeout(()=>dica.classList.add('fora'),4200);view.addEventListener('pointerdown',()=>dica.classList.add('fora'),{once:true})};
 
 /* ---------- resumo e lista ---------- */
 const descr=s=>{const d=P[s.p],mod=d.mod.find(m=>m[0]===s.m)[1];const L=[];
@@ -469,7 +508,7 @@ const descr=s=>{const d=P[s.p],mod=d.mod.find(m=>m[0]===s.m)[1];const L=[];
  if(uv)L.push(`Vidro: ${nome(VIDROS,s.vidro).toLowerCase()}, ${s.esp}`);
  d.op.forEach(o=>{if(s.p==='armario'&&o[0]==='gav'&&s.m!=='balcao')return;if(s.p==='portao'&&o[0]==='soc'&&!['correr','basc'].includes(s.m))return;if(s.p==='porta'&&o[0]==='puxador'&&s.m==='correr')return;L.push(`${o[1]}: ${nome(o[2],s.op[o[0]]).toLowerCase()}`)});
  return {t:`${d.n} ${mod.toLowerCase()}`,L}};
-const atualizaCap=()=>{const r=descr(st);$('titulo').textContent=`${r.t}${st.qtd>1?` (${st.qtd} un.)`:''}`;$('resumo').textContent=r.L.join(' · ')};
+const atualizaCap=()=>{if(modoCasa&&g3){const n=Object.keys(casa).length;$('titulo').textContent='Sua casa';$('resumo').textContent=n?`${n} ${n>1?'peças montadas':'peça montada'}: ${Object.values(casa).map(s=>P[s.p].n).join(', ')}. Toque no + de cada parte para mudar.`:'Toque no + de cada parte da casa para escolher a esquadria.';return}const r=descr(st);$('titulo').textContent=`${r.t}${st.qtd>1?` (${st.qtd} un.)`:''}`;$('resumo').textContent=r.L.join(' · ')};
 
 let lista=[];try{lista=JSON.parse(localStorage.getItem('em_sim')||'[]')}catch(e){}
 const salva=()=>{try{localStorage.setItem('em_sim',JSON.stringify(lista))}catch(e){}};
@@ -481,22 +520,26 @@ $('lista').addEventListener('click',e=>{const r=e.target.closest('[data-rm]'),ed
  if(r){lista.splice(+r.dataset.rm,1);salva();montaLista()}
  if(ed){const s=lista[+ed.dataset.ed];Object.assign(st,JSON.parse(JSON.stringify(s)));st.custom=!P[st.p].mod.find(m=>m[0]===st.m)[2].some(([w,h])=>w===st.w&&h===st.h);lista.splice(+ed.dataset.ed,1);salva();montaLista();montaPainel();desenha();scrollTo({top:0,behavior:'smooth'});toast('Peça de volta no simulador para editar')}});
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{lista.push(snap());salva();montaLista();toast(`Adicionado: ${descr(st).t}`)});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(modoCasa&&g3){const it=Object.values(casa);if(!it.length)return toast('Monte alguma peça primeiro');it.forEach(s=>lista.push(JSON.parse(JSON.stringify(s))));salva();montaLista();return toast(`${it.length} ${it.length>1?'peças adicionadas':'peça adicionada'} à lista`)}lista.push(snap());salva();montaLista();toast(`Adicionado: ${descr(st).t}`)});
 const texto=itens=>{let t='Olá! Montei no simulador do site:\n';itens.forEach((s,i)=>{const r=descr(s);t+=`\n${i+1}) ${r.t}${s.qtd>1?` — ${s.qtd} unidades`:''}\n${r.L.map(l=>'• '+l).join('\n')}\n`});
  const n=$('fNome').value.trim(),c=$('fCidade').value,o=$('fObs').value.trim();if(n)t+=`\nNome: ${n}`;if(c)t+=`\nCidade: ${c}`;if(o)t+=`\nObs.: ${o}`;t+='\n\nPode me passar um orçamento?';return t};
 const abreZap=itens=>{const a=document.createElement('a');a.href=WA+encodeURIComponent(texto(itens));a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Simulador: enviar no WhatsApp');document.body.appendChild(a);a.click();a.remove()};
 $('enviar').onclick=()=>abreZap(lista.length?lista:[snap()]);
 $('barSend').onclick=()=>{if(lista.length)abreZap(lista);else abreZap([snap()])};
-document.querySelector('[data-send1]').onclick=()=>abreZap([snap()]);
+document.querySelector('[data-send1]').onclick=()=>{if(modoCasa&&g3){const it=Object.values(casa);return it.length?abreZap(it):toast('Monte alguma peça primeiro')}abreZap([snap()])};
 $('fCidade').innerHTML='<option value="">Selecione</option>'+CIDADES.map(c=>`<option>${c}</option>`).join('');
 $('dlgX').onclick=()=>$('dlg').close();$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 
 /* começa por um parâmetro ?peca=portao, se vier da página inicial */
-const q=new URLSearchParams(location.search).get('peca');padrao(P[q]?q:'porta');
+const q=new URLSearchParams(location.search).get('peca');if(P[q]){modoCasa=false;vaiPara(q)}else padrao('porta');
 const hdr=document.querySelector('header');const hh=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');hh();
-let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(desenha,80)}).observe(view);
+let rz;new ResizeObserver(()=>{if(g3)return;clearTimeout(rz);rz=setTimeout(desenha,80)}).observe(view);
 montaPainel();montaLista();desenha();
 }
+</script>
+<script type="module">
+import {criar3D} from './sim3d.js';
+try{const api=criar3D(document.getElementById('view'));if(api)window.ativa3D(api)}catch(e){console.warn('3D indisponível',e)}
 </script>
 <script>
 /* contagem de visitas e cliques (invisível; os números ficam com a empresa) */
