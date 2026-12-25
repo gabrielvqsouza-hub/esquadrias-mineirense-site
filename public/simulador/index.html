@@ -59,13 +59,26 @@ header nav a:hover{color:var(--gold2)}
 .veu.on{opacity:1}
 .dica{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(13,12,11,.72);color:#eee5d6;font-size:12.5px;padding:7px 14px;border-radius:16px;white-space:nowrap;transition:opacity .6s}
 .dica.fora{opacity:0}
+.carrega{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 40%,#2b2723,#100f0d 75%);transition:opacity .5s}
+.carrega img{width:150px;height:auto;opacity:.95}.carrega p{color:#d8d0c2;font-size:14px}
+.carrega i{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.carrega i::after{content:'';position:absolute;inset:0;width:40%;background:var(--gold);border-radius:2px;animation:carr 1.1s ease-in-out infinite}
+@keyframes carr{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.carrega.fora{opacity:0;pointer-events:none}
+.rapida{position:absolute;left:12px;bottom:12px;right:150px;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:7px;border-radius:14px;background:rgba(13,12,11,.55);backdrop-filter:blur(6px);scrollbar-width:none;width:max-content;max-width:calc(100% - 162px)}
+.rapida::-webkit-scrollbar{display:none}
+.rapida[hidden]{display:none}
+.rapida b{flex:none;align-self:center;color:#d8d0c2;font:600 11px/1 inherit;font-family:inherit;padding:0 4px;white-space:nowrap}
+.rapida button{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:var(--c);cursor:pointer;padding:0}
+.rapida button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,169,110,.45)}
+.rapida hr{flex:none;width:1px;border:0;background:rgba(255,255,255,.15);margin:2px 4px}
 .pad{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;grid-template-columns:repeat(3,38px);gap:6px;padding:7px;border-radius:14px;background:rgba(13,12,11,.55);backdrop-filter:blur(6px);touch-action:none;user-select:none;-webkit-user-select:none}
 .pad[hidden]{display:none}
 .pad button{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#eee5d6;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-touch-callout:none}
 .pad button:active,.pad button.on{background:var(--gold);color:#16120c;border-color:var(--gold)}
 .pad svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pad button[data-a="baixo"]{grid-column:1}
-@media(max-width:900px){.pad{right:8px;bottom:8px;grid-template-columns:repeat(3,32px);gap:4px;padding:5px}.pad button{width:32px;height:32px}.pad svg{width:15px;height:15px}.dica{left:8px;transform:none;max-width:52%;white-space:normal}.tools .lg{display:none}.lbls .pin{min-height:24px;font-size:10.5px;padding:0 8px 0 2px;gap:4px;background:rgba(13,12,11,.62)}.lbls .pin b{width:20px;height:20px;font-size:14px}.lbls span{font-size:11px;padding:2px 6px}.dica{font-size:11px;bottom:8px}}
+@media(max-width:900px){.rapida{left:8px;right:8px;bottom:8px;max-width:calc(100% - 16px);padding:5px}.rapida button{width:28px;height:28px}.dica{bottom:52px}.pad{bottom:52px;right:8px;bottom:8px;grid-template-columns:repeat(3,32px);gap:4px;padding:5px}.pad button{width:32px;height:32px}.pad svg{width:15px;height:15px}.dica{left:8px;transform:none;max-width:52%;white-space:normal}.tools .lg{display:none}.lbls .pin{min-height:24px;font-size:10.5px;padding:0 8px 0 2px;gap:4px;background:rgba(13,12,11,.62)}.lbls .pin b{width:20px;height:20px;font-size:14px}.lbls span{font-size:11px;padding:2px 6px}.dica{font-size:11px;bottom:8px}}
 .tools{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:2;pointer-events:none}
 .tools button{pointer-events:auto;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.16);background:rgba(13,12,11,.66);backdrop-filter:blur(6px);color:#eee5d6;font-size:13px;border-radius:19px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
@@ -179,6 +192,8 @@ dialog button{position:fixed;top:14px;right:14px;width:50px;height:50px;border-r
     <button type="button" id="tCentro" hidden title="Voltar a câmera para a frente" aria-label="Centralizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg><span class="lg">Centralizar</span></button>
     <button type="button" class="play" id="tAbrir" aria-pressed="false">Ver abrindo</button>
    </div>
+   <div class="carrega" id="carrega"><img src="/logo.svg" alt="" width="150" height="70"><p>Montando a sua casa em 3D…</p><i></i></div>
+   <div class="rapida" id="rapida" hidden></div>
    <p class="dica" id="dica" hidden>Arraste para girar · Dois dedos para mover · Setas para ajustar</p>
    <div class="pad" id="pad" hidden aria-label="Controle da câmera">
     <button type="button" data-a="cima" title="Olhar mais de cima" aria-label="Olhar mais de cima"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></button>
@@ -292,7 +307,7 @@ const P={
   op:[['corr','Corrimão',[['sim','Com corrimão'],['nao','Sem corrimão']],'sim']]},
  fachada:{n:'Fachada',lim:[150,1500,200,900],peitoril:0,
   mod:[['pele','Pele de vidro',[[500,300],[600,600],[800,600],[1000,900]]],['montante','Com montantes aparentes',[[500,300],[600,600],[800,600],[1000,900]]],['porta','Com porta de entrada',[[500,300],[600,350],[800,600],[1000,600]]]],
-  fill:null,cor:['preto','branco','grafite','bronze','champagne','natural'],corD:'preto',vidroD:'espelhado',esp:['Laminado 8 mm (4+4)','Laminado 10 mm (5+5)','8 mm temperado'],
+  fill:null,cor:['preto','branco','grafite','bronze','champagne','natural'],corD:'preto',vidroD:'incolor',esp:['Laminado 8 mm (4+4)','Laminado 10 mm (5+5)','8 mm temperado'],
   op:[]},
  armario:{n:'Armário',lim:[40,400,40,240],peitoril:0,
   mod:[['balcao','Balcão de cozinha',[[120,85],[160,85],[200,85],[240,90]]],['aereo','Aéreo',[[120,70],[160,70],[200,70],[240,80]]],['coluna','Paneleiro (coluna)',[[60,210],[70,210],[80,220],[90,230]]]],
@@ -511,7 +526,12 @@ const padraoDe=p=>{const sv=JSON.parse(JSON.stringify(st));padrao(p);const r=sna
 const cfgCasa=()=>{const c={};['porta','janela','portao','guarda','fachada'].forEach(p=>c[p]=casa[p]&&casa[p].p===p?JSON.parse(JSON.stringify(casa[p])):(p===st.p&&!emCasa()?snap():padraoDe(p)));return c};
 const botoes=()=>{$('tAbrir').setAttribute('aria-pressed',st.aberto);$('tAbrir').textContent=st.aberto?'Fechar':(emCasa()?'Abrir tudo':'Ver abrindo');$('tCasa').setAttribute('aria-pressed',emCasa());$('tCasa').textContent=emCasa()?'Ver a peça':'Casa toda';$('tCotas').hidden=emCasa();document.body.classList.toggle('casa',emCasa());const sb=document.querySelector('[data-send1]');sb.textContent=emCasa()?'Enviar a casa no WhatsApp':'Enviar este no WhatsApp';document.querySelector('.cap [data-add]').textContent=emCasa()?'Adicionar a casa à lista':'Adicionar à lista'};
 const entra=p=>{modoCasa=false;st.aberto=false;vaiPara(p);montaPainel();desenha();if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})};
-const desenha=()=>{guarda();if(!g3)return desenha2D();
+const rapida=()=>{const el=$('rapida');if(!g3||emCasa()){el.hidden=true;return}const d=P[st.p];
+ let h=`<b>${st.p==='guarda'?'Acabamento':'Cor'}</b>`+d.cor.map(id=>{const c=corDe(id);return `<button type="button" data-rk="cor" data-v="${id}" style="--c:${c[2]}" title="${c[1]}" aria-label="${c[1]}" aria-pressed="${st.cor===id}"></button>`}).join('');
+ if(usaVidro())h+='<hr><b>Vidro</b>'+VIDROS.filter(v=>st.p!=='box'||['incolor','fume','bronzev','jateado'].includes(v[0])).map(v=>`<button type="button" data-rk="vidro" data-v="${v[0]}" style="--c:${v[2]}" title="${v[1]}" aria-label="${v[1]}" aria-pressed="${st.vidro===v[0]}"></button>`).join('');
+ el.innerHTML=h;el.hidden=false};
+$('rapida').addEventListener('click',e=>{const b=e.target.closest('button[data-rk]');if(!b)return;toque=1;st[b.dataset.rk]=b.dataset.v;montaPainel();desenha();toast(b.title)});
+const desenha=()=>{guarda();if(!g3)return desenha2D();rapida();
  const ex={pessoa:st.pessoa,cotas:st.cotas,aberto:st.aberto,parede:st.parede,noite:hora==='noite',hora};
  if(modoCasa)g3.casa(cfgCasa(),P,ex,entra);else g3.montar(JSON.parse(JSON.stringify(st)),P,ex);
  botoes();atualizaCap()};
@@ -528,7 +548,7 @@ $('tFoto').onclick=async()=>{if(!g3)return;const c=g3.foto(logoImg);const nome='
  const f=new File([blob],nome,{type:'image/jpeg'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Minha simulação'});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Foto salva')};
-window.ativa3D=api=>{g3=api;const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;$('tNoite').hidden=false;$('tFoto').hidden=false;const mob=matchMedia('(max-width:900px)').matches;$('pad').hidden=mob;$('tCam').hidden=!mob;desenha();
+window.ativa3D=api=>{g3=api;setTimeout(()=>$('carrega').classList.add('fora'),350);const o=view.querySelector(':scope>svg');if(o)o.remove();document.body.classList.add('tem3d');$('tAbrir').hidden=false;$('tCasa').hidden=false;$('tCentro').hidden=false;$('tNoite').hidden=false;$('tFoto').hidden=false;const mob=matchMedia('(max-width:900px)').matches;$('pad').hidden=mob;$('tCam').hidden=!mob;desenha();
  const dica=$('dica');dica.hidden=false;setTimeout(()=>dica.classList.add('fora'),4200);view.addEventListener('pointerdown',()=>dica.classList.add('fora'),{once:true})};
 
 /* ---------- resumo e lista ---------- */
@@ -567,11 +587,12 @@ const q=new URLSearchParams(location.search).get('peca');if(P[q]){modoCasa=false
 const hdr=document.querySelector('header');const hh=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');hh();
 let rz;new ResizeObserver(()=>{if(g3)return;clearTimeout(rz);rz=setTimeout(desenha,80)}).observe(view);
 montaPainel();montaLista();desenha();
+setTimeout(()=>{if(!g3)$('carrega').classList.add('fora')},12000);
 }
 </script>
 <script type="module">
 import {criar3D} from './sim3d.js';
-try{const api=criar3D(document.getElementById('view'));if(api)window.ativa3D(api)}catch(e){console.warn('3D indisponível',e)}
+const tira=()=>document.getElementById('carrega').classList.add('fora');try{const api=criar3D(document.getElementById('view'));if(api)window.ativa3D(api);else tira()}catch(e){tira();console.warn('3D indisponível',e)}
 </script>
 <script>
 /* contagem de visitas e cliques (invisível; os números ficam com a empresa) */
